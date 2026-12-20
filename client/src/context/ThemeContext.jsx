@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
-const ThemeContext = createContext({ theme: 'dark', toggleTheme: () => {}, setTheme: () => {} });
+const ThemeContext = createContext({ theme: 'light', toggleTheme: () => {}, setTheme: () => {} });
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
     try {
-      return localStorage.getItem('algopulse-theme') || 'dark';
+      return localStorage.getItem('algopulse-theme') || 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 

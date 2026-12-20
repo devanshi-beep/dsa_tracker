@@ -473,10 +473,10 @@ export function AiChatPanel({
               className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`rounded-2xl px-4 py-3 ${
+                className={`rounded-lg px-3.5 py-2.5 ${
                   msg.role === 'user'
-                    ? 'max-w-[85%] bg-accent text-accent-foreground border border-border text-sm font-semibold space-y-2.5'
-                    : 'w-full ui-card p-4 shadow-none'
+                    ? 'max-w-[85%] bg-[#69734D] text-[#F7F2E5] border-[1.5px] border-[#424B32] text-sm font-medium space-y-2 shadow-[2px_2px_0px_rgba(66,75,50,0.3)]'
+                    : 'w-full rounded-lg border-[1.5px] border-[#424B32] bg-bg-elevated p-3.5'
                 }`}
               >
                 {msg.role === 'user' && msg.attachments?.length > 0 && (
@@ -608,7 +608,7 @@ export function AiChatPanel({
           className="ui-input flex-1 px-3.5 py-2.5 text-sm"
           disabled={sending}
         />
-        <Button type="submit" disabled={!canSend} aria-label="Send message">
+        <Button type="submit" variant="orange" disabled={!canSend} aria-label="Send message">
           <Send className="w-4 h-4" />
         </Button>
       </form>

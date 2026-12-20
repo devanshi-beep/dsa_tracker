@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Sun,
   Moon,
@@ -13,12 +14,14 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { Card, Button, Input, Label, Badge } from '../components/ui';
+import { RetroWindow } from '../components/retro/RetroWindow';
 import { KEYBOARD_SHORTCUTS } from '../constants/dsa';
 
 export function SettingsPage() {
   const { user, updateProfile } = useAuth();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const [name, setName] = useState(user?.name || '');
   const [aiStatus, setAiStatus] = useState(null);
@@ -118,6 +121,7 @@ export function SettingsPage() {
   };
 
   return (
+    <RetroWindow title="C:\ALGOVAULT\SETTINGS.INI" onClose={() => navigate('/')}>
     <div className="space-y-6 max-w-4xl">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text">Settings</h1>
@@ -232,12 +236,12 @@ export function SettingsPage() {
           >
             <div className="flex items-center justify-between mb-1.5">
               <div className="inline-flex items-center gap-2 font-bold text-sm text-text">
-                <Moon className="w-4 h-4 text-violet-400" /> Dark Notebook
+                <Moon className="w-4 h-4 text-[#E58A35]" /> CRT Olive Night
               </div>
-              {theme === 'dark' && <Badge tone="accent">Active</Badge>}
+              {theme === 'dark' && <Badge tone="olive">Active</Badge>}
             </div>
             <p className="text-xs text-text-muted">
-              Calm deep navy surfaces inspired by Linear & GitHub with purple/blue accents.
+              Muted olive-charcoal terminal aesthetic for late-night coding.
             </p>
           </button>
 
@@ -251,12 +255,12 @@ export function SettingsPage() {
           >
             <div className="flex items-center justify-between mb-1.5">
               <div className="inline-flex items-center gap-2 font-bold text-sm text-text">
-                <Sun className="w-4 h-4 text-amber-500" /> Neo-Brutalist Lime
+                <Sun className="w-4 h-4 text-[#E58A35]" /> Cream Graph Desktop
               </div>
               {theme === 'light' && <Badge tone="lime">Active</Badge>}
             </div>
             <p className="text-xs text-text-muted">
-              Warm cream paper, bold ink borders, hard offset shadows & lime highlights.
+              Warm cream graph paper, olive title bars & vintage yellow folders.
             </p>
           </button>
         </div>
@@ -365,5 +369,6 @@ export function SettingsPage() {
         </div>
       </Card>
     </div>
+    </RetroWindow>
   );
 }

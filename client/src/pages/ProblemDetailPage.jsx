@@ -16,7 +16,6 @@ import {
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import {
-  Card,
   Button,
   Badge,
   DifficultyBadge,
@@ -28,6 +27,7 @@ import {
   ConfirmDialog,
   Skeleton,
 } from '../components/ui';
+import { RetroWindow } from '../components/retro/RetroWindow';
 import { CppCodeBlock } from '../components/code/CppCodeBlock';
 import { AiChatPanel } from '../components/ai/AiChatPanel';
 import { formatShortDate } from '../utils/format';
@@ -68,8 +68,7 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
       setProblem(res.problem);
       setActiveIdx((prev) => {
         const len = res.problem?.approaches?.length || 0;
-        if (len === 0) return 0;
-        return Math.min(prev, len - 1);
+        return len === 0 ? 0 : Math.min(prev, len - 1);
       });
     } catch (err) {
       toast(err.message || 'Problem not found', 'error');
@@ -86,7 +85,13 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
   const openAddApproach = () => {
     const count = (problem?.approaches || []).length;
     const suggested =
-      count === 0 ? 'Brute Force' : count === 1 ? 'Better Approach' : count === 2 ? 'Optimal Approach' : `Approach ${count + 1}`;
+      count === 0
+        ? 'Brute Force'
+        : count === 1
+        ? 'Better Approach'
+        : count === 2
+        ? 'Optimal Approach'
+        : `Approach ${count + 1}`;
     setEditingApproach(null);
     setApproachForm({ ...EMPTY_APPROACH, name: suggested });
     setApproachModalOpen(true);
@@ -185,33 +190,32 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
 
   if (loading && !problem) {
     return (
-      <div className="space-y-5">
-        <Skeleton className="h-28 w-full" />
-        <Skeleton className="h-96 w-full" />
-      </div>
+      <RetroWindow title="C:\ALGOVAULT\PROBLEMS\LOADING..." onClose={() => navigate('/problems')}>
+        <Skeleton className="h-64 w-full" />
+      </RetroWindow>
     );
   }
-
   if (!problem) return null;
 
   const approaches = problem.approaches || [];
   const activeApproach = approaches[activeIdx] || null;
+  const docTitle = `C:\\ALGOVAULT\\PROBLEMS\\${problem.title.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 32)}.CPP`;
 
   return (
-    <div className="space-y-6">
-      {/* Top Breadcrumb + Problem Header */}
-      <div className="space-y-4">
-        <button
-          onClick={() => navigate('/problems')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to All Problems
-        </button>
+    <div className="space-y-5">
+      <button
+        onClick={() => navigate('/problems')}
+        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-text-muted hover:text-text"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" /> BACK TO MY PROBLEMS
+      </button>
 
-        <Card className="p-6">
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+      <RetroWindow title={docTitle} onClose={() => navigate('/problems')}>
+        <div className="space-y-6">
+          {/* Document Header */}
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-5 border-b-[1.5px] border-dashed border-[#424B32]/50">
             <div className="space-y-2.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <DifficultyBadge difficulty={problem.difficulty} />
                 <StatusBadge status={problem.status} />
                 <Badge tone="neutral">{problem.platform}</Badge>
@@ -225,17 +229,13 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
                   </button>
                 ))}
               </div>
-
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text">
-                {problem.title}
-              </h1>
-
-              <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted font-mono">
-                <span>Added: {formatShortDate(problem.createdAt)}</span>
+              <h1 className="text-2xl sm:text-3xl font-bold text-text">{problem.title}</h1>
+              <div className="font-mono text-[11px] text-text-muted flex flex-wrap gap-2">
+                <span>ADDED: {formatShortDate(problem.createdAt)}</span>
                 <span>•</span>
-                <span>Solved: {formatShortDate(problem.dateSolved)}</span>
+                <span>SOLVED: {formatShortDate(problem.dateSolved)}</span>
                 <span>•</span>
-                <span>Updated: {formatShortDate(problem.updatedAt)}</span>
+                <span>UPDATED: {formatShortDate(problem.updatedAt)}</span>
               </div>
             </div>
 
@@ -245,20 +245,16 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
                   href={problem.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="ui-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+                  className="ui-btn-orange inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" /> Open Problem
+                  <ExternalLink className="w-3.5 h-3.5" /> OPEN LINK
                 </a>
               )}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setShowAi((s) => !s)}
-              >
-                <Sparkles className="w-3.5 h-3.5" /> {showAi ? 'Hide AI' : 'Show AI'}
+              <Button variant="secondary" size="sm" onClick={() => setShowAi((s) => !s)}>
+                <Sparkles className="w-3.5 h-3.5" /> {showAi ? 'HIDE AI' : 'OPEN AI'}
               </Button>
               <Button variant="secondary" size="sm" onClick={() => onEditProblem(problem)}>
-                <Pencil className="w-3.5 h-3.5" /> Edit
+                <Pencil className="w-3.5 h-3.5" /> EDIT
               </Button>
               <Button variant="danger" size="sm" onClick={() => setDeleteProblemOpen(true)}>
                 <Trash2 className="w-3.5 h-3.5" />
@@ -267,11 +263,11 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
           </div>
 
           {(problem.description || problem.notes) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 pt-5 border-t border-border/60">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {problem.description && (
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
-                    Problem Summary
+                <div className="p-3.5 rounded-lg border-[1.5px] border-[#424B32] bg-bg-elevated">
+                  <div className="font-mono text-[10px] font-bold uppercase text-text-muted mb-1">
+                    Problem Statement
                   </div>
                   <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
                     {problem.description}
@@ -279,188 +275,178 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
                 </div>
               )}
               {problem.notes && (
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
+                <div className="p-3.5 rounded-lg border-[1.5px] border-[#424B32] bg-[#F4D75E]/25">
+                  <div className="font-mono text-[10px] font-bold uppercase text-[#424B32] mb-1">
                     Personal Notes
                   </div>
-                  <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
+                  <p className="text-sm text-text whitespace-pre-wrap leading-relaxed">
                     {problem.notes}
                   </p>
                 </div>
               )}
             </div>
           )}
-        </Card>
-      </div>
 
-      {/* Main Split Layout: Approaches Notebook + AI Panel */}
-      <div className={`grid grid-cols-1 gap-6 ${showAi ? 'xl:grid-cols-12' : ''}`}>
-        {/* Left: Multiple Approaches Notebook */}
-        <div className={showAi ? 'xl:col-span-7 space-y-4' : 'space-y-4'}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Code2 className="w-5 h-5 text-accent-ink" />
-              <h2 className="text-lg font-extrabold text-text">
-                Solution Approaches ({approaches.length})
-              </h2>
-            </div>
-            <Button size="sm" onClick={openAddApproach}>
-              <Plus className="w-4 h-4" /> Add Approach
-            </Button>
-          </div>
-
-          {approaches.length === 0 ? (
-            <Card className="py-12 text-center space-y-3">
-              <Code2 className="w-8 h-8 text-accent-ink mx-auto" />
-              <h3 className="text-base font-bold text-text">No approaches saved yet</h3>
-              <p className="text-sm text-text-muted max-w-md mx-auto">
-                Save your Brute Force, Better, and Optimal C++ solutions with logic, complexity, and edge cases.
-              </p>
-              <Button size="sm" onClick={openAddApproach}>
-                <Plus className="w-4 h-4" /> Add First Approach
-              </Button>
-            </Card>
-          ) : (
-            <Card className="space-y-5">
-              {/* Approach Tabs */}
-              <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-border/60">
-                {approaches.map((ap, idx) => (
-                  <button
-                    key={ap._id}
-                    onClick={() => setActiveIdx(idx)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                      idx === activeIdx
-                        ? 'nav-link-active'
-                        : 'bg-surface-muted/60 text-text-secondary border-border/60 hover:text-text'
-                    }`}
-                  >
-                    <span className="font-mono opacity-60 mr-1.5">{idx + 1}.</span>
-                    {ap.name}
-                  </button>
-                ))}
+          {/* Split Workspace: Solution Tabs + Embedded AI Window */}
+          <div className={`grid grid-cols-1 gap-6 ${showAi ? 'xl:grid-cols-12' : ''}`}>
+            <div className={showAi ? 'xl:col-span-7 space-y-4' : 'space-y-4'}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Code2 className="w-4 h-4 text-[#E58A35]" />
+                  <h2 className="font-mono text-xs font-bold uppercase tracking-wide text-text">
+                    Solution Approaches ({approaches.length})
+                  </h2>
+                </div>
+                <Button size="sm" variant="orange" onClick={openAddApproach}>
+                  <Plus className="w-3.5 h-3.5" /> ADD APPROACH
+                </Button>
               </div>
 
-              {activeApproach && (
-                <div className="space-y-5">
-                  {/* Active Approach Header + Reorder/Edit/Delete */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-xl font-extrabold text-text">{activeApproach.name}</h3>
-                      {activeApproach.timeComplexity && (
-                        <Badge tone="cyan" className="font-mono">
-                          Time: {activeApproach.timeComplexity}
-                        </Badge>
-                      )}
-                      {activeApproach.spaceComplexity && (
-                        <Badge tone="accent" className="font-mono">
-                          Space: {activeApproach.spaceComplexity}
-                        </Badge>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1">
+              {approaches.length === 0 ? (
+                <div className="p-8 rounded-lg border-[1.5px] border-dashed border-[#424B32] bg-bg-elevated text-center space-y-3">
+                  <Code2 className="w-7 h-7 text-[#E58A35] mx-auto" />
+                  <p className="font-bold text-text">No solution approaches saved yet</p>
+                  <p className="text-xs text-text-muted max-w-sm mx-auto">
+                    Store Brute Force, Better, and Optimal C++ code with complexity & edge cases.
+                  </p>
+                  <Button size="sm" variant="orange" onClick={openAddApproach}>
+                    <Plus className="w-3.5 h-3.5" /> Add First Approach
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Vintage Tab Strip */}
+                  <div className="flex flex-wrap gap-1.5 border-b-2 border-[#424B32] pb-2">
+                    {approaches.map((ap, idx) => (
                       <button
-                        onClick={() => handleMoveApproach(activeIdx, -1)}
-                        disabled={activeIdx === 0}
-                        className="p-1.5 rounded-lg border border-border text-text-muted hover:text-text disabled:opacity-35"
-                        title="Move left"
+                        key={ap._id}
+                        onClick={() => setActiveIdx(idx)}
+                        className={`px-3 py-1.5 rounded-t-md border-[1.5px] font-mono text-xs font-bold transition-colors ${
+                          idx === activeIdx
+                            ? 'bg-[#69734D] text-[#F7F2E5] border-[#424B32]'
+                            : 'bg-bg-elevated text-text-secondary border-[#424B32]/50 hover:bg-[#F4D75E]/40'
+                        }`}
                       >
-                        <ChevronLeft className="w-4 h-4" />
+                        {idx + 1}. {ap.name}
                       </button>
-                      <button
-                        onClick={() => handleMoveApproach(activeIdx, 1)}
-                        disabled={activeIdx === approaches.length - 1}
-                        className="p-1.5 rounded-lg border border-border text-text-muted hover:text-text disabled:opacity-35"
-                        title="Move right"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                      <Button size="sm" variant="secondary" onClick={() => openEditApproach(activeApproach)}>
-                        <Pencil className="w-3.5 h-3.5" /> Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setDeleteApproachTarget(activeApproach)}
-                        title="Delete approach"
-                      >
-                        <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                      </Button>
-                    </div>
+                    ))}
                   </div>
 
-                  {/* Logic Explanation */}
-                  {activeApproach.explanation && (
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
-                        Logic Explanation
+                  {activeApproach && (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-lg font-bold text-text">{activeApproach.name}</h3>
+                          {activeApproach.timeComplexity && (
+                            <Badge tone="olive">TIME: {activeApproach.timeComplexity}</Badge>
+                          )}
+                          {activeApproach.spaceComplexity && (
+                            <Badge tone="accent">SPACE: {activeApproach.spaceComplexity}</Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => handleMoveApproach(activeIdx, -1)}
+                            disabled={activeIdx === 0}
+                            className="p-1.5 rounded border border-[#424B32] bg-surface hover:bg-surface-hover disabled:opacity-35"
+                            title="Move left"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleMoveApproach(activeIdx, 1)}
+                            disabled={activeIdx === approaches.length - 1}
+                            className="p-1.5 rounded border border-[#424B32] bg-surface hover:bg-surface-hover disabled:opacity-35"
+                            title="Move right"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                          <Button size="sm" variant="secondary" onClick={() => openEditApproach(activeApproach)}>
+                            <Pencil className="w-3 h-3" /> Edit
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setDeleteApproachTarget(activeApproach)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-[#b83b36]" />
+                          </Button>
+                        </div>
                       </div>
-                      <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed bg-surface-muted/40 p-4 rounded-xl border border-border/60">
-                        {activeApproach.explanation}
-                      </p>
-                    </div>
-                  )}
 
-                  {/* Syntax-Highlighted C++ Code */}
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
-                      C++ Implementation
-                    </div>
-                    <CppCodeBlock code={activeApproach.code} title={activeApproach.language || 'cpp'} />
-                  </div>
-
-                  {/* Observations & Mistakes */}
-                  {(activeApproach.observations || activeApproach.mistakes) && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {activeApproach.observations && (
-                        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-500">
-                            <Lightbulb className="w-3.5 h-3.5" /> Observations
+                      {activeApproach.explanation && (
+                        <div className="p-3.5 rounded-lg border-[1.5px] border-[#424B32] bg-bg-elevated">
+                          <div className="font-mono text-[10px] font-bold uppercase text-text-muted mb-1">
+                            Explanation
                           </div>
                           <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
-                            {activeApproach.observations}
+                            {activeApproach.explanation}
                           </p>
                         </div>
                       )}
-                      {activeApproach.mistakes && (
-                        <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-rose-500">
-                            <AlertTriangle className="w-3.5 h-3.5" /> Mistakes & Edge Cases
-                          </div>
-                          <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
-                            {activeApproach.mistakes}
-                          </p>
+
+                      <CppCodeBlock
+                        code={activeApproach.code}
+                        title={`${activeApproach.name.toUpperCase().replace(/\s+/g, '_')}.CPP`}
+                      />
+
+                      {(activeApproach.observations || activeApproach.mistakes) && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                          {activeApproach.observations && (
+                            <div className="p-3.5 rounded-lg border-[1.5px] border-[#3f6f3b] bg-[#dce8cf]/50 space-y-1">
+                              <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#2f5228]">
+                                <Lightbulb className="w-3.5 h-3.5" /> Observations
+                              </div>
+                              <p className="text-sm text-[#282A22] whitespace-pre-wrap">
+                                {activeApproach.observations}
+                              </p>
+                            </div>
+                          )}
+                          {activeApproach.mistakes && (
+                            <div className="p-3.5 rounded-lg border-[1.5px] border-[#b83b36] bg-[#f6d6d4]/60 space-y-1">
+                              <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#8e2925]">
+                                <AlertTriangle className="w-3.5 h-3.5" /> Mistakes & Edge Cases
+                              </div>
+                              <p className="text-sm text-[#282A22] whitespace-pre-wrap">
+                                {activeApproach.mistakes}
+                              </p>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
                   )}
                 </div>
               )}
-            </Card>
-          )}
-        </div>
+            </div>
 
-        {/* Right: Embedded Problem AI Panel */}
-        {showAi && (
-          <div className="xl:col-span-5">
-            <Card className="sticky top-20 p-4 sm:p-5">
-              <AiChatPanel
-                problemId={problem._id}
-                problemTitle={problem.title}
-                activeApproachIndex={approaches.length > 0 ? activeIdx : null}
-                compact
-              />
-            </Card>
+            {showAi && (
+              <div className="xl:col-span-5">
+                <div className="retro-window">
+                  <div className="retro-titlebar px-3 py-1.5 font-mono text-[11px] font-bold text-[#F7F2E5]">
+                    C:\ALGOVAULT\AI_CHAT.EXE
+                  </div>
+                  <div className="p-3.5">
+                    <AiChatPanel
+                      problemId={problem._id}
+                      problemTitle={problem.title}
+                      activeApproachIndex={approaches.length > 0 ? activeIdx : null}
+                      compact
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      </RetroWindow>
 
-      {/* Add / Edit Approach Modal */}
+      {/* Approach Modal */}
       <Modal
         open={approachModalOpen}
         onClose={() => setApproachModalOpen(false)}
-        title={editingApproach ? 'Edit Approach' : 'Add Solution Approach'}
-        subtitle={`For: ${problem.title}`}
+        title={editingApproach ? 'EDIT_APPROACH' : 'NEW_APPROACH'}
+        subtitle={`Problem: ${problem.title}`}
         size="xl"
       >
         <form onSubmit={handleSaveApproach} className="space-y-4">
@@ -470,7 +456,7 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
               <Input
                 value={approachForm.name}
                 onChange={(e) => setApproachForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="e.g., Optimal Bit Manipulation"
+                placeholder="e.g., Optimal Approach"
               />
             </div>
             <div>
@@ -478,7 +464,7 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
               <Input
                 value={approachForm.timeComplexity}
                 onChange={(e) => setApproachForm((f) => ({ ...f, timeComplexity: e.target.value }))}
-                placeholder="e.g., O(n)"
+                placeholder="O(n)"
                 className="font-mono"
               />
             </div>
@@ -487,40 +473,35 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
               <Input
                 value={approachForm.spaceComplexity}
                 onChange={(e) => setApproachForm((f) => ({ ...f, spaceComplexity: e.target.value }))}
-                placeholder="e.g., O(1)"
+                placeholder="O(1)"
                 className="font-mono"
               />
             </div>
           </div>
-
           <div>
-            <Label>Explanation of the Logic</Label>
+            <Label>Explanation</Label>
             <Textarea
               value={approachForm.explanation}
               onChange={(e) => setApproachForm((f) => ({ ...f, explanation: e.target.value }))}
-              placeholder="Explain the intuition, invariant, and why it works..."
-              className="min-h-[82px]"
+              placeholder="Step-by-step logic explanation..."
             />
           </div>
-
           <div>
             <Label>C++ Source Code</Label>
             <Textarea
               value={approachForm.code}
               onChange={(e) => setApproachForm((f) => ({ ...f, code: e.target.value }))}
-              placeholder={`class Solution {\npublic:\n    int singleNumber(vector<int>& nums) {\n        // Write your C++ code here\n    }\n};`}
-              className="font-mono text-xs min-h-[200px] leading-5"
+              placeholder="Paste your C++ code here..."
+              className="font-mono text-xs min-h-[200px]"
               spellCheck={false}
             />
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Personal Observations</Label>
+              <Label>Observations</Label>
               <Textarea
                 value={approachForm.observations}
                 onChange={(e) => setApproachForm((f) => ({ ...f, observations: e.target.value }))}
-                placeholder="Key insight or pattern trigger..."
               />
             </div>
             <div>
@@ -528,16 +509,14 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
               <Textarea
                 value={approachForm.mistakes}
                 onChange={(e) => setApproachForm((f) => ({ ...f, mistakes: e.target.value }))}
-                placeholder="Negative numbers, integer overflow, empty input..."
               />
             </div>
           </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-border">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border/50">
             <Button type="button" variant="secondary" onClick={() => setApproachModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={savingApproach}>
+            <Button type="submit" variant="orange" disabled={savingApproach}>
               {savingApproach ? 'Saving...' : editingApproach ? 'Save Changes' : 'Add Approach'}
             </Button>
           </div>

@@ -4,7 +4,7 @@ import { Code2 } from 'lucide-react';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { AppShell } from './components/layout/AppShell';
+import { DesktopLayout } from './components/layout/DesktopLayout';
 import { ProblemModal } from './components/problems/ProblemModal';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProblemsPage } from './pages/ProblemsPage';
@@ -75,7 +75,7 @@ function AuthenticatedApp() {
   return (
     <>
       <Routes>
-        <Route element={<AppShell onQuickAdd={() => openQuickAdd()} />}>
+        <Route element={<DesktopLayout onQuickAdd={() => openQuickAdd()} />}>
           <Route
             path="/"
             element={<DashboardPage onQuickAdd={() => openQuickAdd()} refreshKey={refreshKey} />}
@@ -134,11 +134,11 @@ function RootRouter() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-violet-600 flex items-center justify-center text-white">
+          <div className="w-11 h-11 rounded-lg bg-[#F4D75E] border-2 border-[#424B32] flex items-center justify-center text-[#282A22] shadow-[3px_3px_0px_#424B32]">
             <Code2 className="w-5 h-5" />
           </div>
-          <span className="text-xs font-bold uppercase tracking-widest text-text-muted">
-            Loading AlgoVault...
+          <span className="text-xs font-mono font-bold uppercase tracking-widest text-text-muted">
+            BOOTING ALGOVAULT...
           </span>
         </div>
       </div>

@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
       theme: {
         type: String,
         enum: ['dark', 'light'],
-        default: 'dark',
+        default: 'light',
       },
       aiProvider: {
         type: String,

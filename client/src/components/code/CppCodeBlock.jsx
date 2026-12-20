@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
 
 const CPP_KEYWORDS = new Set([
   'alignas', 'alignof', 'and', 'auto', 'break', 'case', 'catch', 'class', 'const',
@@ -23,26 +22,17 @@ const CPP_TYPES = new Set([
 const TOKEN_REGEX =
   /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|^\s*#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?(?:LL|UL|ULL|f)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
 
-function tokenizeLine(line, isDark) {
-  const palette = isDark
-    ? {
-        comment: '#6b7a99',
-        preproc: '#f472b6',
-        string: '#34d399',
-        number: '#fbbf24',
-        keyword: '#c084fc',
-        type: '#38bdf8',
-        plain: '#e2e8f0',
-      }
-    : {
-        comment: '#6b7280',
-        preproc: '#be185d',
-        string: '#047857',
-        number: '#b45309',
-        keyword: '#6d28d9',
-        type: '#0369a1',
-        plain: '#111827',
-      };
+function tokenizeLine(line) {
+  // Warm vintage olive-charcoal editor palette with crisp readability
+  const palette = {
+    comment: '#8b9676',
+    preproc: '#e58a35',
+    string: '#b5d68a',
+    number: '#f4d75e',
+    keyword: '#f09f63',
+    type: '#9bd2b3',
+    plain: '#f3eedd',
+  };
 
   const parts = [];
   let lastIndex = 0;
@@ -55,22 +45,16 @@ function tokenizeLine(line, isDark) {
     }
     const tok = match[0];
     let color = palette.plain;
-    let fontWeight = undefined;
+    let fontWeight;
 
-    if (tok.startsWith('//') || tok.startsWith('/*')) {
-      color = palette.comment;
-    } else if (tok.trimStart().startsWith('#')) {
-      color = palette.preproc;
-    } else if (tok.startsWith('"') || tok.startsWith("'")) {
-      color = palette.string;
-    } else if (/^\d/.test(tok)) {
-      color = palette.number;
-    } else if (CPP_KEYWORDS.has(tok)) {
+    if (tok.startsWith('//') || tok.startsWith('/*')) color = palette.comment;
+    else if (tok.trimStart().startsWith('#')) color = palette.preproc;
+    else if (tok.startsWith('"') || tok.startsWith("'")) color = palette.string;
+    else if (/^\d/.test(tok)) color = palette.number;
+    else if (CPP_KEYWORDS.has(tok)) {
       color = palette.keyword;
       fontWeight = 600;
-    } else if (CPP_TYPES.has(tok)) {
-      color = palette.type;
-    }
+    } else if (CPP_TYPES.has(tok)) color = palette.type;
 
     parts.push({ text: tok, color, fontWeight });
     lastIndex = match.index + tok.length;
@@ -82,11 +66,8 @@ function tokenizeLine(line, isDark) {
   return parts;
 }
 
-export function CppCodeBlock({ code = '', title = 'C++', maxHeight = '440px' }) {
+export function CppCodeBlock({ code = '', title = 'SOLUTION.CPP', maxHeight = '440px' }) {
   const [copied, setCopied] = useState(false);
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-
   const lines = useMemo(() => (code || '').replace(/\r\n/g, '\n').split('\n'), [code]);
 
   const handleCopy = async () => {
@@ -95,53 +76,40 @@ export function CppCodeBlock({ code = '', title = 'C++', maxHeight = '440px' }) 
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // ignore clipboard errors
+      // ignore
     }
   };
 
   if (!code?.trim()) {
     return (
-      <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-text-muted">
-        No C++ code saved for this approach yet. Click Edit to add your solution.
+      <div className="rounded-lg border-[1.5px] border-dashed border-[#424B32] bg-bg-elevated p-6 text-center text-xs font-mono text-text-muted">
+        No C++ source code saved yet. Click Edit to add your code.
       </div>
     );
   }
 
   return (
-    <div
-      className={`rounded-xl border overflow-hidden ${
-        isDark
-          ? 'bg-[#0b1120] border-slate-700/70'
-          : 'bg-[#fbfaf5] border-2 border-[#141414] shadow-[3px_3px_0px_#141414]'
-      }`}
-    >
-      <div
-        className={`flex items-center justify-between px-3.5 py-2 border-b text-[11px] font-bold font-mono ${
-          isDark
-            ? 'bg-slate-900/90 border-slate-700/60 text-slate-400'
-            : 'bg-[#f0eee4] border-b-2 border-[#141414] text-[#111111]'
-        }`}
-      >
+    <div className="rounded-lg border-2 border-[#424B32] bg-[#24291f] overflow-hidden shadow-[3px_3px_0px_rgba(66,75,50,0.3)]">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#424B32] border-b border-[#282A22] font-mono text-[11px] font-bold text-[#F7F2E5]">
         <div className="flex items-center gap-2">
           <span className="inline-flex gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+            <span className="w-2 h-2 rounded-full bg-[#F4D75E]" />
+            <span className="w-2 h-2 rounded-full bg-[#E58A35]" />
           </span>
           <span className="uppercase tracking-wider">{title}</span>
         </div>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-surface-muted transition-colors"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#69734D] border border-[#282A22] text-[#F7F2E5] hover:bg-[#E58A35] hover:text-[#282A22] transition-colors text-[10px]"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-500" /> Copied
+              <Check className="w-3 h-3" /> COPIED
             </>
           ) : (
             <>
-              <Copy className="w-3.5 h-3.5" /> Copy
+              <Copy className="w-3 h-3" /> COPY
             </>
           )}
         </button>
@@ -152,17 +120,14 @@ export function CppCodeBlock({ code = '', title = 'C++', maxHeight = '440px' }) 
           <tbody>
             {lines.map((line, i) => (
               <tr key={i}>
-                <td className="select-none pr-4 text-right text-text-muted/60 w-8 align-top text-[11px]">
+                <td className="select-none pr-4 text-right text-[#7e886d] w-8 align-top text-[11px]">
                   {i + 1}
                 </td>
                 <td className="whitespace-pre">
                   {line.length === 0
                     ? '\u00A0'
-                    : tokenizeLine(line, isDark).map((part, idx) => (
-                        <span
-                          key={idx}
-                          style={{ color: part.color, fontWeight: part.fontWeight }}
-                        >
+                    : tokenizeLine(line).map((part, idx) => (
+                        <span key={idx} style={{ color: part.color, fontWeight: part.fontWeight }}>
                           {part.text}
                         </span>
                       ))}

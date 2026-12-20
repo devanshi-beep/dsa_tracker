@@ -18,7 +18,7 @@ function sanitizeUser(user) {
     name: user.name,
     email: user.email,
     preferences: {
-      theme: user.preferences?.theme === 'light' ? 'light' : 'dark',
+      theme: user.preferences?.theme === 'dark' ? 'dark' : 'light',
       aiProvider: ['auto', 'openrouter', 'groq', 'ollama'].includes(
         user.preferences?.aiProvider
       )

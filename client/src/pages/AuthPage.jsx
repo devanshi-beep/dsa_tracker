@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Code2, Sun, Moon, ArrowRight, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Sun, Moon, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../api/client';
 import { Button, Input, Label } from '../components/ui';
+import { RetroWindow } from '../components/retro/RetroWindow';
+import { FolderIcon } from '../components/retro/FolderIcon';
 
 export function AuthPage() {
   const [mode, setMode] = useState('login'); // login | register | forgot | reset
@@ -41,9 +43,7 @@ export function AuthPage() {
       try {
         const res = await api.auth.forgotPassword({ email: email.trim() });
         setInfoMsg(res.message);
-        if (res.resetCode) {
-          setResetToken(res.resetCode);
-        }
+        if (res.resetCode) setResetToken(res.resetCode);
         setMode('reset');
         toast('Reset code generated!');
       } catch (err) {
@@ -114,107 +114,77 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative">
       <button
         onClick={toggleTheme}
-        className="fixed top-5 right-5 p-2.5 rounded-xl border border-border bg-surface text-text hover:bg-surface-hover transition-colors"
+        className="fixed top-4 right-4 p-2 rounded-lg border-[1.5px] border-[#424B32] bg-[#69734D] text-[#F7F2E5] hover:bg-[#E58A35] hover:text-[#282A22] shadow-[2px_2px_0px_#424B32] transition-colors"
         aria-label="Toggle theme"
       >
-        {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+        {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
       </button>
 
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <div className="hidden lg:flex ui-card p-8 flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-8">
-              <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center border border-border ${
-                  theme === 'dark'
-                    ? 'bg-violet-600 text-white'
-                    : 'bg-[#d4f82d] text-[#111111] shadow-[3px_3px_0px_#141414]'
-                }`}
-              >
-                <Code2 className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-extrabold tracking-tight text-text">AlgoVault</div>
-                <div className="text-[11px] font-medium text-text-muted">
-                  Personal DSA Problem Notebook
-                </div>
-              </div>
-            </div>
-
-            <h1 className="text-3xl font-extrabold tracking-tight text-text leading-tight">
-              Your clean <span className="gradient-text">C++ DSA notebook</span> with AI mentoring.
-            </h1>
-            <p className="text-sm text-text-muted mt-3 leading-relaxed">
-              Save multiple approaches per problem, organize by topics and custom patterns, and ask
-              AI to explain, dry-run, review, or optimize your solutions — even from screenshots.
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-8">
-            {[
-              'Multiple approaches per problem (Brute, Better, Optimal)',
-              'Syntax-highlighted C++ viewer with one-click copy',
-              'Custom topics and multi-pattern organization',
-              'Multimodal AI Assistant with image upload & saved history',
-            ].map((feat) => (
-              <div key={feat} className="flex items-center gap-2.5 text-sm text-text-secondary">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{feat}</span>
-              </div>
-            ))}
-          </div>
+      {/* Retro Wordmark */}
+      <div className="text-center mb-6 space-y-1.5">
+        <div className="flex items-center justify-center gap-3 mb-2">
+          <FolderIcon size={48} />
         </div>
+        <h1 className="font-sans font-light text-4xl sm:text-5xl tracking-[0.16em] text-text leading-none">
+          ALGO<span className="text-[#E58A35] font-normal">VAULT</span>
+        </h1>
+        <p className="font-mono text-xs sm:text-sm text-text-muted">
+          Your personal algorithm knowledge system.
+        </p>
+      </div>
 
-        <div className="ui-card p-6 sm:p-8 flex flex-col justify-center">
-          <div className="lg:hidden flex items-center gap-2.5 mb-6">
-            <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center border border-border ${
-                theme === 'dark' ? 'bg-violet-600 text-white' : 'bg-[#d4f82d] text-[#111111]'
-              }`}
-            >
-              <Code2 className="w-5 h-5" />
-            </div>
-            <span className="text-lg font-extrabold text-text">AlgoVault</span>
-          </div>
-
+      {/* Nostalgic OS Login Window */}
+      <div className="w-full max-w-md">
+        <RetroWindow
+          title={
+            mode === 'login'
+              ? 'C:\\ALGOVAULT\\LOGIN.EXE'
+              : mode === 'register'
+              ? 'C:\\ALGOVAULT\\REGISTER.EXE'
+              : mode === 'forgot'
+              ? 'C:\\ALGOVAULT\\FORGOT_PW.EXE'
+              : 'C:\\ALGOVAULT\\RESET_PW.EXE'
+          }
+          contentClassName="p-6"
+        >
           {(mode === 'forgot' || mode === 'reset') && (
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text mb-4 w-fit"
+              className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-text-muted hover:text-text mb-4"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
+              <ArrowLeft className="w-3.5 h-3.5" /> BACK TO SIGN IN
             </button>
           )}
 
-          <h2 className="text-2xl font-extrabold text-text">
-            {mode === 'login' && 'Welcome back'}
-            {mode === 'register' && 'Create your account'}
-            {mode === 'forgot' && 'Forgot password?'}
-            {mode === 'reset' && 'Set new password'}
+          <h2 className="text-xl font-bold text-text">
+            {mode === 'login' && 'Sign In'}
+            {mode === 'register' && 'Create Account'}
+            {mode === 'forgot' && 'Forgot Password'}
+            {mode === 'reset' && 'Set New Password'}
           </h2>
-          <p className="text-xs text-text-muted mt-1 mb-6">
-            {mode === 'login' && 'Sign in to access your DSA notebook.'}
-            {mode === 'register' && 'Start organizing your problems and C++ solutions.'}
-            {mode === 'forgot' && 'Enter your email to receive a 15-minute password reset code.'}
-            {mode === 'reset' && 'Enter your reset code and choose a new password.'}
+          <p className="text-xs text-text-muted mt-0.5 mb-5">
+            {mode === 'login' && 'Access your saved problems, C++ solutions & AI mentor.'}
+            {mode === 'register' && 'Initialize your personal algorithm workspace.'}
+            {mode === 'forgot' && 'Enter your email to receive a 15-minute reset code.'}
+            {mode === 'reset' && 'Paste the reset code and choose a new password.'}
           </p>
 
           {(mode === 'login' || mode === 'register') && (
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-surface-muted border border-border mb-5">
+            <div className="grid grid-cols-2 p-1 rounded-lg bg-surface-muted border-[1.5px] border-[#424B32] mb-5">
               {['login', 'register'].map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => switchMode(tab)}
-                  className={`py-2 text-xs font-bold rounded-lg capitalize ${
+                  className={`py-1.5 text-xs font-mono font-bold rounded uppercase ${
                     mode === tab ? 'nav-link-active' : 'text-text-muted hover:text-text'
                   }`}
                 >
-                  {tab === 'login' ? 'Sign In' : 'Create Account'}
+                  {tab === 'login' ? 'Sign In' : 'Register'}
                 </button>
               ))}
             </div>
@@ -222,13 +192,13 @@ export function AuthPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-500 text-xs font-semibold">
+              <div className="p-3 rounded-lg border-[1.5px] border-[#b83b36] bg-[#f6d6d4] text-[#8e2925] text-xs font-semibold">
                 {error}
               </div>
             )}
 
             {infoMsg && (
-              <div className="p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 text-xs font-semibold leading-relaxed">
+              <div className="p-3 rounded-lg border-[1.5px] border-[#3f6f3b] bg-[#dce8cf] text-[#2f5228] text-xs font-semibold leading-relaxed">
                 {infoMsg}
               </div>
             )}
@@ -280,7 +250,7 @@ export function AuthPage() {
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
-                      className="text-[11px] font-semibold text-accent-ink hover:underline"
+                      className="text-[11px] font-mono font-bold text-accent-ink hover:underline"
                     >
                       Forgot password?
                     </button>
@@ -309,14 +279,14 @@ export function AuthPage() {
               </div>
             )}
 
-            <Button type="submit" className="w-full" size="lg" disabled={submitting}>
-              <span>
+            <Button type="submit" variant="orange" className="w-full" size="lg" disabled={submitting}>
+              <span className="font-mono uppercase tracking-wide">
                 {submitting
                   ? 'Please wait...'
                   : mode === 'login'
-                  ? 'Sign In'
+                  ? 'Launch Workspace'
                   : mode === 'register'
-                  ? 'Get Started'
+                  ? 'Create Workspace'
                   : mode === 'forgot'
                   ? 'Send Reset Code'
                   : 'Update Password'}
@@ -324,7 +294,7 @@ export function AuthPage() {
               <ArrowRight className="w-4 h-4" />
             </Button>
           </form>
-        </div>
+        </RetroWindow>
       </div>
     </div>
   );
