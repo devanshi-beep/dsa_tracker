@@ -14,9 +14,20 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean)
+  : [];
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : true,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.length === 0) return callback(null, true);
+      const clean = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(clean) || allowedOrigins.includes('*')) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );
@@ -41,6 +52,10 @@ app.use(
     legacyHeaders: false,
   })
 );
+
+app.get('/', (_req, res) => {
+  res.json({ status: 'ok', service: 'algovault-api', health: '/api/health' });
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'algovault-api', time: new Date().toISOString() });
