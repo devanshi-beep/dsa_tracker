@@ -125,7 +125,7 @@ router.post('/forgot-password', async (req, res, next) => {
       } catch (mailErr) {
         console.error('[AUTH] Failed to send reset email:', mailErr.message);
         return res.status(502).json({
-          message: `Could not send email: ${mailErr.message}. Verify EMAIL_USER and Gmail App Password (EMAIL_APP_PASSWORD) in server/.env.`,
+          message: `Could not send email: ${mailErr.message}. For Gmail SMTP use a 16-character App Password (EMAIL_APP_PASSWORD). On Render free tier, use BREVO_API_KEY + EMAIL_FROM_ADDRESS instead (SMTP ports are blocked).`,
         });
       }
     }
