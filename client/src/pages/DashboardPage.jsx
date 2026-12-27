@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, ArrowRight, ExternalLink, BookOpen } from 'lucide-react';
+import { Plus, ArrowRight, ExternalLink, BookOpen, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
 import { Card, Button, DifficultyBadge, StatusBadge, EmptyState, Skeleton } from '../components/ui';
 import { RetroWindow } from '../components/retro/RetroWindow';
@@ -173,6 +173,17 @@ export function DashboardPage({ onQuickAdd, refreshKey }) {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <DifficultyBadge difficulty={p.difficulty} />
                       <StatusBadge status={p.status} />
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/problems/${p._id}?ai=1`);
+                        }}
+                        className="p-1.5 rounded hover:bg-[#778EE8]/20 text-[#495DC4] hover:text-[#2E3E8C]"
+                        title="Ask AI about this problem"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                 ))}

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ExternalLink,
@@ -46,13 +46,25 @@ const EMPTY_APPROACH = {
 
 export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const aiPanelRef = useRef(null);
 
   const [problem, setProblem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [showAi, setShowAi] = useState(false);
+  // AI assistant integrated right alongside every problem by default
+  const [showAi, setShowAi] = useState(true);
+
+  useEffect(() => {
+    if (searchParams.get('ai') === '1') {
+      setShowAi(true);
+      setTimeout(() => {
+        aiPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 250);
+    }
+  }, [searchParams, id]);
 
   const [approachModalOpen, setApproachModalOpen] = useState(false);
   const [editingApproach, setEditingApproach] = useState(null);
@@ -415,15 +427,21 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
             </div>
 
             {showAi && (
-              <div className="xl:col-span-5">
-                <RetroWindow title="AI Assistant" onClose={() => setShowAi(false)} contentClassName="p-3.5">
-                  <AiChatPanel
-                    problemId={problem._id}
-                    problemTitle={problem.title}
-                    activeApproachIndex={approaches.length > 0 ? activeIdx : null}
-                    compact
-                  />
-                </RetroWindow>
+              <div ref={aiPanelRef} className="xl:col-span-5">
+                <div className="xl:sticky xl:top-20">
+                  <RetroWindow
+                    title={`AI Mentor — ${problem.title}`}
+                    onClose={() => setShowAi(false)}
+                    contentClassName="p-3.5"
+                  >
+                    <AiChatPanel
+                      problemId={problem._id}
+                      problemTitle={problem.title}
+                      activeApproachIndex={approaches.length > 0 ? activeIdx : null}
+                      compact
+                    />
+                  </RetroWindow>
+                </div>
               </div>
             )}
           </div>

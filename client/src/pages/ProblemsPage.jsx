@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Search, ExternalLink, Pencil, Trash2, X, BookOpen, Code2 } from 'lucide-react';
+import { Plus, Search, ExternalLink, Pencil, Trash2, X, BookOpen, Code2, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import {
@@ -287,6 +287,13 @@ export function ProblemsPage({
                         >
                           <div className="inline-flex items-center gap-1">
                             <button
+                              onClick={() => navigate(`/problems/${p._id}?ai=1`)}
+                              className="p-1.5 rounded hover:bg-[#778EE8]/20 text-[#495DC4] hover:text-[#2E3E8C]"
+                              title="Open AI Mentor for this problem"
+                            >
+                              <Sparkles className="w-3.5 h-3.5" />
+                            </button>
+                            <button
                               onClick={() => onEditProblem(p)}
                               className="p-1.5 rounded hover:bg-surface-muted text-text-muted hover:text-text"
                               title="Edit"
@@ -328,6 +335,13 @@ export function ProblemsPage({
                   <div className="flex items-center justify-between pt-2 border-t border-border/30">
                     <StatusBadge status={p.status} />
                     <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => navigate(`/problems/${p._id}?ai=1`)}
+                        className="p-1.5 text-[#495DC4]"
+                        title="Ask AI"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                      </button>
                       <button onClick={() => onEditProblem(p)} className="p-1.5 text-text-muted">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>

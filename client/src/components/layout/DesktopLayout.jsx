@@ -7,10 +7,10 @@ import {
   Sparkles,
   Settings,
   LogOut,
+  Code2,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import { DesktopIcon } from '../retro/DesktopIcon';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, match: (p) => p === '/' },
@@ -26,7 +26,6 @@ export function DesktopLayout({ onQuickAdd }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Keep lightweight keyboard shortcuts (N = add problem, T = theme)
   useEffect(() => {
     const onKeyDown = (e) => {
       const tag = e.target?.tagName?.toLowerCase();
@@ -48,77 +47,65 @@ export function DesktopLayout({ onQuickAdd }) {
   }, [onQuickAdd, theme, toggleTheme, updateProfile]);
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Desktop Left Icon Rail — single clean navigation, zero duplication */}
-      <aside className="hidden lg:flex flex-col items-center justify-between w-[96px] shrink-0 py-6 px-2 sticky top-0 h-screen">
-        <div className="flex flex-col items-center gap-3">
+    <div className="min-h-screen flex flex-col">
+      {/* Single Clean Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-surface border-b-2 border-border shadow-[0_3px_0px_rgba(60,52,46,0.18)]">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+          {/* Brand */}
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="font-mono text-xs font-extrabold tracking-tight px-2 py-1 rounded-md bg-[#FAF4E6] text-[#3C342E] border-2 border-[#3C342E] shadow-[2px_2px_0px_#3C342E] mb-2"
-            title="AlgoVault"
+            className="inline-flex items-center gap-2 shrink-0 group focus:outline-none"
           >
-            AV
+            <span className="w-8 h-8 rounded-lg bg-[#F5A623] border-2 border-[#3C342E] flex items-center justify-center text-[#2B231D] shadow-[2px_2px_0px_#3C342E]">
+              <Code2 className="w-4 h-4" />
+            </span>
+            <span className="font-sans font-bold text-base tracking-tight text-text hidden sm:inline">
+              AlgoVault
+            </span>
           </button>
 
-          {NAV_ITEMS.map((item) => (
-            <DesktopIcon
-              key={item.to}
-              label={item.label}
-              icon={item.icon}
-              active={item.match(location.pathname)}
-              onClick={() => navigate(item.to)}
-              size={46}
-              desktopContrast
-            />
-          ))}
-        </div>
+          {/* Horizontal Navigation Links */}
+          <nav
+            aria-label="Primary navigation"
+            className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1"
+          >
+            {NAV_ITEMS.map(({ to, label, icon: Icon, match }) => {
+              const active = match(location.pathname);
+              return (
+                <button
+                  key={to}
+                  type="button"
+                  onClick={() => navigate(to)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg border-2 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                    active
+                      ? 'bg-[#778EE8] text-white border-[#3C342E] shadow-[2px_2px_0px_#3C342E]'
+                      : 'bg-transparent text-text-secondary border-transparent hover:bg-surface-hover hover:text-text'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </nav>
 
-        <button
-          type="button"
-          onClick={logout}
-          className="inline-flex flex-col items-center gap-1 p-2 rounded-lg text-[#2B231D] bg-[#FAF4E6]/85 border-[1.5px] border-[#3C342E] hover:bg-[#d94a4a] hover:text-white transition-colors font-mono text-[10px] font-bold"
-          title="Sign out"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Exit</span>
-        </button>
-      </aside>
-
-      {/* Mobile Compact Top Nav Strip */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[#FAF4E6] border-b-2 border-[#3C342E] px-2 py-2 flex items-center justify-between gap-1">
-        <div className="flex items-center gap-1 overflow-x-auto flex-1">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, match }) => {
-            const active = match(location.pathname);
-            return (
-              <button
-                key={to}
-                type="button"
-                onClick={() => navigate(to)}
-                className={`inline-flex flex-col items-center justify-center px-2.5 py-1.5 rounded-md border-[1.5px] text-[10px] font-bold shrink-0 ${
-                  active
-                    ? 'bg-[#778EE8] text-white border-[#3C342E]'
-                    : 'bg-transparent text-[#3C342E] border-transparent'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+          {/* Sign Out */}
+          <button
+            type="button"
+            onClick={logout}
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border-2 border-[#3C342E] bg-bg-elevated text-text hover:bg-[#d94a4a] hover:text-white transition-colors font-mono text-xs font-bold shrink-0"
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Exit</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={logout}
-          className="p-2 rounded-md border-[1.5px] border-[#3C342E] bg-[#d94a4a] text-white shrink-0"
-          aria-label="Sign out"
-        >
-          <LogOut className="w-4 h-4" />
-        </button>
       </header>
 
-      {/* Main Workspace — Single Focused Window */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col max-w-[1260px] w-full mx-auto">
+      {/* Main Centered Workspace */}
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col max-w-[1380px] w-full mx-auto">
         <Outlet />
       </main>
     </div>
