@@ -56,14 +56,14 @@ export function Button({
 export function Badge({ tone = 'neutral', className, children }) {
   const tones = {
     neutral: 'bg-surface-muted text-text-secondary border-border/70',
-    accent: 'bg-[#F4D75E]/55 text-[#282A22] border-[#424B32]',
-    cyan: 'bg-[#69734D]/20 text-text border-[#424B32]',
-    blue: 'bg-[#69734D]/20 text-text border-[#424B32]',
-    easy: 'bg-[#dce8cf] text-[#2f5228] border-[#3f6f3b]',
-    medium: 'bg-[#fbe6cc] text-[#8c4b0e] border-[#c46e18]',
-    hard: 'bg-[#f6d6d4] text-[#8e2925] border-[#b83b36]',
-    lime: 'bg-[#F4D75E] text-[#282A22] border-[#424B32]',
-    olive: 'bg-[#69734D] text-[#F7F2E5] border-[#424B32]',
+    accent: 'bg-[#778EE8]/20 text-[#2E3E8C] border-[#778EE8]',
+    cyan: 'bg-[#34B4C4]/20 text-[#1D5A63] border-[#2899A8]',
+    blue: 'bg-[#778EE8]/20 text-[#2E3E8C] border-[#778EE8]',
+    easy: 'bg-[#dff0e0] text-[#2c5c33] border-[#3f7d47]',
+    medium: 'bg-[#fce9cf] text-[#8d4e08] border-[#c46e10]',
+    hard: 'bg-[#fadbd8] text-[#8c2626] border-[#bf3636]',
+    lime: 'bg-[#F5A623] text-[#2B231D] border-[#3C342E]',
+    olive: 'bg-[#778EE8] text-white border-[#3C342E]',
   };
 
   return (
@@ -187,7 +187,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'lg', children })
             )}
           >
             <RetroTitleBar
-              title={`C:\\ALGOVAULT\\${String(title || 'DIALOG').toUpperCase().replace(/\s+/g, '_')}`}
+              title={title || 'Dialog'}
               onClose={onClose}
             />
             {subtitle && (

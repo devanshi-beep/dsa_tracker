@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, BookOpen, ArrowRight, ExternalLink, Clock, CheckCircle2 } from 'lucide-react';
+import { Plus, ArrowRight, ExternalLink, BookOpen } from 'lucide-react';
 import { api } from '../api/client';
-import { Card, Button, DifficultyBadge, StatusBadge, Badge, EmptyState, Skeleton } from '../components/ui';
+import { Card, Button, DifficultyBadge, StatusBadge, EmptyState, Skeleton } from '../components/ui';
 import { RetroWindow } from '../components/retro/RetroWindow';
+import { FolderIcon } from '../components/retro/FolderIcon';
 import { formatShortDate } from '../utils/format';
 
 export function DashboardPage({ onQuickAdd, refreshKey }) {
-  const [data, setData] = useState(null);
+  const [dash, setDash] = useState(null);
+  const [topics, setTopics] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    api.problems
-      .dashboard()
-      .then((res) => {
-        if (active) setData(res);
+    Promise.all([api.problems.dashboard(), api.topics.summary()])
+      .then(([dRes, tRes]) => {
+        if (!active) return;
+        setDash(dRes);
+        setTopics((tRes.topics || []).filter((t) => t.total > 0));
       })
       .catch(() => {})
       .finally(() => {
@@ -28,175 +31,154 @@ export function DashboardPage({ onQuickAdd, refreshKey }) {
     };
   }, [refreshKey]);
 
-  const stats = data?.stats || { totalProblems: 0, totalSolved: 0, easy: 0, medium: 0, hard: 0 };
-  const recentlyAdded = data?.recentlyAdded || [];
-  const recentlyUpdated = data?.recentlyUpdated || [];
-
-  const renderList = (items, dateField, emptyTitle, emptyDesc) => {
-    if (items.length === 0) {
-      return (
-        <EmptyState
-          icon={BookOpen}
-          title={emptyTitle}
-          description={emptyDesc}
-          action={
-            <Button size="sm" variant="orange" onClick={onQuickAdd}>
-              <Plus className="w-4 h-4" /> + ADD NEW PROBLEM
-            </Button>
-          }
-          className="border-0 shadow-none bg-transparent py-6"
-        />
-      );
-    }
-    return (
-      <div className="divide-y divide-border/40">
-        {items.map((p) => (
-          <div
-            key={p._id}
-            onClick={() => navigate(`/problems/${p._id}`)}
-            className="py-2.5 px-2 -mx-2 flex items-center justify-between gap-3 cursor-pointer hover:bg-surface-hover rounded-md transition-colors"
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-text truncate">{p.title}</span>
-                {p.url && (
-                  <a
-                    href={p.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="text-text-muted hover:text-accent-ink shrink-0"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
-              <div className="font-mono text-[11px] text-text-muted mt-0.5">
-                {p.topic} • {(p.approaches || []).length} approach{(p.approaches || []).length === 1 ? '' : 'es'} •{' '}
-                {formatShortDate(p[dateField])}
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <DifficultyBadge difficulty={p.difficulty} />
-              <StatusBadge status={p.status} />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  };
+  const stats = dash?.stats || { totalProblems: 0, totalSolved: 0 };
+  const recent = dash?.recentlyAdded || [];
 
   return (
-    <RetroWindow
-      title="C:\ALGOVAULT\DASHBOARD"
-      rightSlot={
-        <Button size="sm" variant="orange" onClick={onQuickAdd} className="py-0.5 px-2.5 text-[10px] font-mono">
-          + ADD PROBLEM
-        </Button>
-      }
-    >
-      {loading && !data ? (
+    <RetroWindow title="AlgoVault — Dashboard">
+      {loading && !dash ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-20" />
-            ))}
+          <div className="grid grid-cols-2 gap-4">
+            <Skeleton className="h-24" />
+            <Skeleton className="h-24" />
           </div>
-          <Skeleton className="h-56" />
+          <Skeleton className="h-52" />
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Core System Counters */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <Card className="p-4">
-              <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-text-muted">
-                <span>Total Saved</span>
-                <BookOpen className="w-3.5 h-3.5 text-[#69734D]" />
-              </div>
-              <div className="text-3xl font-mono font-bold text-text mt-1.5">{stats.totalProblems}</div>
-            </Card>
+          {/* Header with single primary action */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-bold text-text">Overview</h1>
+              <p className="text-xs text-text-muted mt-0.5">
+                Your DSA problems, topics, and C++ solutions in one place.
+              </p>
+            </div>
+            <Button onClick={onQuickAdd}>
+              <Plus className="w-4 h-4" /> Add Problem
+            </Button>
+          </div>
 
+          {/* Minimal Essential Stats: Total & Solved */}
+          <div className="grid grid-cols-2 gap-4 max-w-lg">
             <Card className="p-4">
-              <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-text-muted">
-                <span>Solved</span>
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#3f6f3b]" />
+              <div className="text-xs font-mono uppercase text-text-muted font-bold">
+                Total Problems
               </div>
-              <div className="text-3xl font-mono font-bold text-[#3f6f3b] dark:text-[#88c070] mt-1.5">
+              <div className="text-4xl font-mono font-bold text-text mt-1">
+                {stats.totalProblems}
+              </div>
+            </Card>
+            <Card className="p-4">
+              <div className="text-xs font-mono uppercase text-text-muted font-bold">
+                Solved Problems
+              </div>
+              <div className="text-4xl font-mono font-bold text-easy mt-1">
                 {stats.totalSolved}
               </div>
             </Card>
-
-            <Card className="p-4">
-              <div className="font-mono text-[10px] font-bold uppercase text-text-muted">Easy</div>
-              <div className="text-3xl font-mono font-bold text-[#3f6f3b] dark:text-[#88c070] mt-1.5">
-                {stats.easy}
-              </div>
-              <div className="font-mono text-[10px] text-text-muted">{stats.easySolved} solved</div>
-            </Card>
-
-            <Card className="p-4">
-              <div className="font-mono text-[10px] font-bold uppercase text-text-muted">Medium</div>
-              <div className="text-3xl font-mono font-bold text-[#E58A35] mt-1.5">{stats.medium}</div>
-              <div className="font-mono text-[10px] text-text-muted">{stats.mediumSolved} solved</div>
-            </Card>
-
-            <Card className="p-4 col-span-2 lg:col-span-1">
-              <div className="font-mono text-[10px] font-bold uppercase text-text-muted">Hard</div>
-              <div className="text-3xl font-mono font-bold text-[#b83b36] dark:text-[#eb7a74] mt-1.5">
-                {stats.hard}
-              </div>
-              <div className="font-mono text-[10px] text-text-muted">{stats.hardSolved} solved</div>
-            </Card>
           </div>
 
-          {/* Recently Added & Updated */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card className="space-y-3">
-              <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#E58A35]" />
-                  <h2 className="font-mono text-xs font-bold uppercase tracking-wide text-text">
-                    Recently Added
-                  </h2>
-                </div>
+          {/* Topic-wise Organization (only started topics, clean folder grid) */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-mono font-bold uppercase tracking-wide text-text-secondary">
+                Topics
+              </h2>
+              <button
+                type="button"
+                onClick={() => navigate('/topics')}
+                className="inline-flex items-center gap-1 text-xs font-bold text-accent-ink hover:underline"
+              >
+                All topics <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            {topics.length === 0 ? (
+              <p className="text-xs text-text-muted p-4 rounded-lg border-2 border-dashed border-border/50 bg-bg-elevated">
+                No topics populated yet. Topics appear here as soon as you add problems.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                {topics.map((t) => (
+                  <button
+                    key={t.name}
+                    type="button"
+                    onClick={() => navigate(`/problems?topic=${encodeURIComponent(t.name)}`)}
+                    className="ui-card ui-card-interactive p-3 flex items-center gap-2.5 text-left"
+                  >
+                    <FolderIcon size={34} />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-text truncate">{t.name}</div>
+                      <div className="text-[11px] font-mono text-text-muted">
+                        {t.solved}/{t.total}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Recently Added / Practiced */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-mono font-bold uppercase tracking-wide text-text-secondary">
+                Recently Added
+              </h2>
+              {recent.length > 0 && (
                 <button
+                  type="button"
                   onClick={() => navigate('/problems')}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-accent-ink hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-accent-ink hover:underline"
                 >
-                  VIEW ALL <ArrowRight className="w-3 h-3" />
+                  View all <ArrowRight className="w-3.5 h-3.5" />
                 </button>
-              </div>
-              {renderList(
-                recentlyAdded,
-                'createdAt',
-                'No problems saved yet',
-                'Click + ADD NEW PROBLEM to start your DSA notebook.'
               )}
-            </Card>
+            </div>
 
-            <Card className="space-y-3">
-              <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                <div className="flex items-center gap-2">
-                  <Badge tone="olive">UPDATED</Badge>
-                  <h2 className="font-mono text-xs font-bold uppercase tracking-wide text-text">
-                    Recently Updated
-                  </h2>
-                </div>
-                <button
-                  onClick={() => navigate('/assistant')}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-accent-ink hover:underline"
-                >
-                  OPEN AI <ArrowRight className="w-3 h-3" />
-                </button>
+            {recent.length === 0 ? (
+              <EmptyState
+                icon={BookOpen}
+                title="No problems yet"
+                description="Save your first DSA problem to organize topics, patterns, and C++ solutions."
+              />
+            ) : (
+              <div className="rounded-lg border-2 border-border overflow-hidden divide-y divide-border/30 bg-surface">
+                {recent.map((p) => (
+                  <div
+                    key={p._id}
+                    onClick={() => navigate(`/problems/${p._id}`)}
+                    className="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-surface-hover transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-text truncate">{p.title}</span>
+                        {p.url && (
+                          <a
+                            href={p.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-text-muted hover:text-accent-ink shrink-0"
+                            title="Open problem link"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                      </div>
+                      <div className="text-xs font-mono text-text-muted mt-0.5">
+                        {p.topic} · {formatShortDate(p.createdAt)}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <DifficultyBadge difficulty={p.difficulty} />
+                      <StatusBadge status={p.status} />
+                    </div>
+                  </div>
+                ))}
               </div>
-              {renderList(
-                recentlyUpdated,
-                'updatedAt',
-                'No recent updates',
-                'Add C++ solutions or notes to any problem to track updates here.'
-              )}
-            </Card>
-          </div>
+            )}
+          </section>
         </div>
       )}
     </RetroWindow>

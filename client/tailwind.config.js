@@ -6,8 +6,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-        pixel: ['"Silkscreen"', '"IBM Plex Mono"', 'monospace'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
         bg: 'var(--color-bg)',
@@ -24,12 +23,10 @@ export default {
         'accent-ink': 'var(--color-accent-ink)',
         'accent-hover': 'var(--color-accent-hover)',
         'accent-foreground': 'var(--color-accent-fg)',
-        'accent-2': 'var(--color-accent-2)',
-        'accent-3': 'var(--color-accent-3)',
-        olive: 'var(--av-olive)',
-        'olive-dark': 'var(--av-olive-dark)',
-        folder: 'var(--av-yellow)',
-        retroorange: 'var(--av-orange)',
+        teal: 'var(--av-teal)',
+        amberbar: 'var(--av-amber)',
+        periwinkle: 'var(--av-periwinkle)',
+        folder: 'var(--av-folder)',
         easy: 'var(--color-easy)',
         medium: 'var(--color-medium)',
         hard: 'var(--color-hard)',
@@ -39,7 +36,6 @@ export default {
         card: 'var(--shadow-card)',
         'card-hover': 'var(--shadow-card-hover)',
         btn: 'var(--shadow-btn)',
-        glow: 'var(--shadow-glow)',
       },
       borderRadius: {
         card: 'var(--radius-card)',

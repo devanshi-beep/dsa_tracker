@@ -62,25 +62,11 @@ export function TopicsPatternsPage({ onTaxonomyChanged, refreshKey }) {
   };
 
   return (
-    <RetroWindow
-      title="C:\ALGOVAULT\TOPICS_AND_PATTERNS"
-      onClose={() => navigate('/')}
-      rightSlot={
-        <span className="hidden sm:inline font-mono text-[10px] opacity-90">
-          {topics.length} FOLDERS
-        </span>
-      }
-    >
+    <RetroWindow title="Topics & Patterns" onClose={() => navigate('/')}>
       <div className="space-y-8">
-        {/* Topics Folder Grid */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-dashed border-[#424B32]/40 pb-3">
-            <div>
-              <h2 className="text-lg font-bold text-text">Topic Folders ({topics.length})</h2>
-              <p className="font-mono text-[11px] text-text-muted">
-                Click any yellow folder to browse its saved problems.
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-border/30 pb-3">
+            <h2 className="text-base font-bold text-text">Topics ({topics.length})</h2>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -91,10 +77,10 @@ export function TopicsPatternsPage({ onTaxonomyChanged, refreshKey }) {
               <Input
                 value={newTopic}
                 onChange={(e) => setNewTopic(e.target.value)}
-                placeholder="New custom topic..."
+                placeholder="Add custom topic..."
                 className="py-1.5 w-44 sm:w-52 text-xs"
               />
-              <Button type="submit" size="sm" variant="orange">
+              <Button type="submit" size="sm">
                 <Plus className="w-3.5 h-3.5" /> Add
               </Button>
             </form>
@@ -107,20 +93,20 @@ export function TopicsPatternsPage({ onTaxonomyChanged, refreshKey }) {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
               {topics.map((t) => (
-                <div key={t.name} className="relative group flex justify-center">
+                <div key={t.name} className="relative flex justify-center">
                   <DesktopIcon
                     label={t.name}
                     badge={t.total || null}
                     onClick={() => navigate(`/problems?topic=${encodeURIComponent(t.name)}`)}
-                    size={54}
+                    size={50}
                   />
                   {t.isCustom && (
                     <button
                       type="button"
                       onClick={(e) => handleDeleteCustom(e, t)}
-                      className="absolute top-1 right-2 w-5 h-5 rounded bg-[#d65a4f] text-white border border-[#282A22] text-[10px] font-bold opacity-80 hover:opacity-100"
+                      className="absolute top-1 right-2 w-5 h-5 rounded bg-[#d94a4a] text-white border border-[#3C342E] text-[10px] font-bold"
                       title="Delete custom topic"
                     >
                       ×
@@ -132,12 +118,11 @@ export function TopicsPatternsPage({ onTaxonomyChanged, refreshKey }) {
           )}
         </section>
 
-        {/* Patterns Section */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-dashed border-[#424B32]/40 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-border/30 pb-3">
             <div className="flex items-center gap-2">
-              <Tag className="w-4 h-4 text-[#E58A35]" />
-              <h2 className="text-lg font-bold text-text">Reusable Patterns ({patterns.length})</h2>
+              <Tag className="w-4 h-4 text-[#778EE8]" />
+              <h2 className="text-base font-bold text-text">Patterns ({patterns.length})</h2>
             </div>
             <form
               onSubmit={(e) => {
@@ -149,7 +134,7 @@ export function TopicsPatternsPage({ onTaxonomyChanged, refreshKey }) {
               <Input
                 value={newPattern}
                 onChange={(e) => setNewPattern(e.target.value)}
-                placeholder="New custom pattern..."
+                placeholder="Add custom pattern..."
                 className="py-1.5 w-44 sm:w-52 text-xs"
               />
               <Button type="submit" size="sm" variant="secondary">
@@ -163,16 +148,16 @@ export function TopicsPatternsPage({ onTaxonomyChanged, refreshKey }) {
               <button
                 key={p.name}
                 onClick={() => navigate(`/problems?pattern=${encodeURIComponent(p.name)}`)}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border-[1.5px] border-[#424B32] bg-bg-elevated hover:bg-[#F4D75E] hover:text-[#282A22] transition-colors font-mono text-xs font-bold text-text shadow-[2px_2px_0px_rgba(66,75,50,0.2)]"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border-2 border-border bg-bg-elevated hover:bg-[#778EE8] hover:text-white transition-colors font-mono text-xs font-bold text-text"
               >
                 <span>{p.name}</span>
-                <span className="px-1.5 py-0.5 rounded bg-[#69734D] text-[#F7F2E5] text-[10px]">
+                <span className="px-1.5 py-0.5 rounded bg-surface border border-border/40 text-text text-[10px]">
                   {p.total}
                 </span>
                 {p.isCustom && (
                   <span
                     onClick={(e) => handleDeleteCustom(e, p)}
-                    className="text-[#b83b36] hover:font-extrabold ml-0.5"
+                    className="text-[#d94a4a] font-extrabold ml-0.5"
                     title="Delete custom pattern"
                   >
                     ×

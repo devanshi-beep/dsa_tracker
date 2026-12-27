@@ -134,11 +134,11 @@ function RootRouter() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-11 h-11 rounded-lg bg-[#F4D75E] border-2 border-[#424B32] flex items-center justify-center text-[#282A22] shadow-[3px_3px_0px_#424B32]">
+          <div className="w-11 h-11 rounded-lg bg-[#F5A623] border-2 border-[#3C342E] flex items-center justify-center text-[#2B231D] shadow-[3px_3px_0px_#3C342E]">
             <Code2 className="w-5 h-5" />
           </div>
-          <span className="text-xs font-mono font-bold uppercase tracking-widest text-text-muted">
-            BOOTING ALGOVAULT...
+          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#2B231D] dark:text-[#F1ECE1]">
+            Loading AlgoVault...
           </span>
         </div>
       </div>

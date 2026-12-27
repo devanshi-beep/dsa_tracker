@@ -47,18 +47,10 @@ export function AiAssistantPage() {
   };
 
   return (
-    <RetroWindow
-      title="C:\ALGOVAULT\AI_ASSISTANT.EXE"
-      onClose={() => navigate('/')}
-      rightSlot={
-        <span className="hidden sm:inline font-mono text-[10px] opacity-90">
-          MULTIMODAL MESSENGER
-        </span>
-      }
-    >
+    <RetroWindow title="AI Assistant" onClose={() => navigate('/')}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Saved Message Logs */}
-        <div className="lg:col-span-4 space-y-4 p-3.5 rounded-lg border-[1.5px] border-[#424B32] bg-bg-elevated h-fit">
+        <div className="lg:col-span-4 space-y-4 p-3.5 rounded-lg border-2 border-border bg-bg-elevated h-fit">
           <div>
             <Label>Attach Problem Context</Label>
             <Select
@@ -136,7 +128,7 @@ export function AiAssistantPage() {
         </div>
 
         {/* Main Vintage Messaging Panel */}
-        <div className="lg:col-span-8 p-4 rounded-lg border-[1.5px] border-[#424B32] bg-surface">
+        <div className="lg:col-span-8 p-4 rounded-lg border-2 border-border bg-surface">
           <AiChatPanel
             problemId={activeProblem?._id || null}
             problemTitle={activeProblem?.title || null}

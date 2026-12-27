@@ -1,72 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { tokenizeCppLine, VSCODE_COLORS } from '../../utils/cppHighlight';
 
-const CPP_KEYWORDS = new Set([
-  'alignas', 'alignof', 'and', 'auto', 'break', 'case', 'catch', 'class', 'const',
-  'constexpr', 'continue', 'default', 'delete', 'do', 'else', 'enum', 'explicit',
-  'extern', 'false', 'for', 'friend', 'goto', 'if', 'inline', 'mutable', 'namespace',
-  'new', 'noexcept', 'nullptr', 'operator', 'override', 'private', 'protected', 'public',
-  'return', 'sizeof', 'static', 'struct', 'switch', 'template', 'this', 'throw', 'true',
-  'try', 'typedef', 'typename', 'union', 'using', 'virtual', 'while',
-]);
-
-const CPP_TYPES = new Set([
-  'bool', 'char', 'double', 'float', 'int', 'long', 'short', 'signed', 'size_t',
-  'unsigned', 'void', 'string', 'vector', 'map', 'unordered_map', 'set', 'unordered_set',
-  'multiset', 'multimap', 'pair', 'tuple', 'queue', 'deque', 'stack', 'priority_queue',
-  'list', 'array', 'bitset', 'std', 'TreeNode', 'ListNode', 'Node', 'INT_MAX', 'INT_MIN',
-  'LLONG_MAX', 'LLONG_MIN', 'cout', 'cin', 'endl', 'max', 'min', 'swap', 'sort', 'reverse',
-  'push_back', 'emplace_back', 'pop_back', 'begin', 'end', 'size', 'empty', 'first', 'second',
-]);
-
-const TOKEN_REGEX =
-  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|^\s*#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?(?:LL|UL|ULL|f)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
-
-function tokenizeLine(line) {
-  // Warm vintage olive-charcoal editor palette with crisp readability
-  const palette = {
-    comment: '#8b9676',
-    preproc: '#e58a35',
-    string: '#b5d68a',
-    number: '#f4d75e',
-    keyword: '#f09f63',
-    type: '#9bd2b3',
-    plain: '#f3eedd',
-  };
-
-  const parts = [];
-  let lastIndex = 0;
-  let match;
-  TOKEN_REGEX.lastIndex = 0;
-
-  while ((match = TOKEN_REGEX.exec(line)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push({ text: line.slice(lastIndex, match.index), color: palette.plain });
-    }
-    const tok = match[0];
-    let color = palette.plain;
-    let fontWeight;
-
-    if (tok.startsWith('//') || tok.startsWith('/*')) color = palette.comment;
-    else if (tok.trimStart().startsWith('#')) color = palette.preproc;
-    else if (tok.startsWith('"') || tok.startsWith("'")) color = palette.string;
-    else if (/^\d/.test(tok)) color = palette.number;
-    else if (CPP_KEYWORDS.has(tok)) {
-      color = palette.keyword;
-      fontWeight = 600;
-    } else if (CPP_TYPES.has(tok)) color = palette.type;
-
-    parts.push({ text: tok, color, fontWeight });
-    lastIndex = match.index + tok.length;
-  }
-
-  if (lastIndex < line.length) {
-    parts.push({ text: line.slice(lastIndex), color: palette.plain });
-  }
-  return parts;
-}
-
-export function CppCodeBlock({ code = '', title = 'SOLUTION.CPP', maxHeight = '440px' }) {
+export function CppCodeBlock({ code = '', title = 'cpp', maxHeight = '460px' }) {
   const [copied, setCopied] = useState(false);
   const lines = useMemo(() => (code || '').replace(/\r\n/g, '\n').split('\n'), [code]);
 
@@ -74,60 +10,84 @@ export function CppCodeBlock({ code = '', title = 'SOLUTION.CPP', maxHeight = '4
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), 1600);
     } catch {
-      // ignore
+      // ignore clipboard errors
     }
   };
 
   if (!code?.trim()) {
     return (
-      <div className="rounded-lg border-[1.5px] border-dashed border-[#424B32] bg-bg-elevated p-6 text-center text-xs font-mono text-text-muted">
-        No C++ source code saved yet. Click Edit to add your code.
+      <div className="rounded-lg border-2 border-dashed border-border bg-bg-elevated p-5 text-center text-xs font-mono text-text-muted">
+        No C++ code saved for this approach yet.
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border-2 border-[#424B32] bg-[#24291f] overflow-hidden shadow-[3px_3px_0px_rgba(66,75,50,0.3)]">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[#424B32] border-b border-[#282A22] font-mono text-[11px] font-bold text-[#F7F2E5]">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex gap-1">
-            <span className="w-2 h-2 rounded-full bg-[#F4D75E]" />
-            <span className="w-2 h-2 rounded-full bg-[#E58A35]" />
-          </span>
-          <span className="uppercase tracking-wider">{title}</span>
+    <div
+      className="rounded-lg overflow-hidden border-2 border-[#3C3C3C] shadow-[3px_3px_0px_rgba(60,52,46,0.28)]"
+      style={{ backgroundColor: VSCODE_COLORS.bg }}
+    >
+      {/* VS Code / ChatGPT clean dark header */}
+      <div
+        className="flex items-center justify-between px-3.5 py-2 border-b text-[11px] font-mono"
+        style={{
+          backgroundColor: VSCODE_COLORS.header,
+          borderColor: VSCODE_COLORS.border,
+          color: '#CCCCCC',
+        }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-2 h-2 rounded-full bg-[#4EC9B0] shrink-0" />
+          <span className="font-semibold tracking-wide truncate">{title}</span>
+          <span className="text-[10px] opacity-60 hidden sm:inline">C++17</span>
         </div>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#69734D] border border-[#282A22] text-[#F7F2E5] hover:bg-[#E58A35] hover:text-[#282A22] transition-colors text-[10px]"
+          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] hover:bg-white/10 transition-colors shrink-0"
+          style={{ color: copied ? '#7CD489' : '#CCCCCC' }}
         >
           {copied ? (
             <>
-              <Check className="w-3 h-3" /> COPIED
+              <Check className="w-3.5 h-3.5" /> Copied
             </>
           ) : (
             <>
-              <Copy className="w-3 h-3" /> COPY
+              <Copy className="w-3.5 h-3.5" /> Copy code
             </>
           )}
         </button>
       </div>
 
-      <div className="overflow-auto p-3.5 font-mono text-[12.5px] leading-6" style={{ maxHeight }}>
+      {/* Code body with line numbers & horizontal scroll */}
+      <div
+        className="overflow-auto py-3 px-0 font-mono text-[13px] leading-[1.6]"
+        style={{ maxHeight }}
+      >
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, i) => (
-              <tr key={i}>
-                <td className="select-none pr-4 text-right text-[#7e886d] w-8 align-top text-[11px]">
+              <tr key={i} className="hover:bg-white/[0.03]">
+                <td
+                  className="select-none pl-3.5 pr-4 text-right align-top text-[12px] w-11"
+                  style={{ color: VSCODE_COLORS.gutter }}
+                >
                   {i + 1}
                 </td>
-                <td className="whitespace-pre">
+                <td className="pr-4 whitespace-pre">
                   {line.length === 0
                     ? '\u00A0'
-                    : tokenizeLine(line).map((part, idx) => (
-                        <span key={idx} style={{ color: part.color, fontWeight: part.fontWeight }}>
+                    : tokenizeCppLine(line).map((part, idx) => (
+                        <span
+                          key={idx}
+                          style={{
+                            color: part.color,
+                            fontStyle: part.fontStyle,
+                            fontWeight: part.fontWeight,
+                          }}
+                        >
                           {part.text}
                         </span>
                       ))}

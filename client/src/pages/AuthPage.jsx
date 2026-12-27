@@ -117,36 +117,36 @@ export function AuthPage() {
     <div className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative">
       <button
         onClick={toggleTheme}
-        className="fixed top-4 right-4 p-2 rounded-lg border-[1.5px] border-[#424B32] bg-[#69734D] text-[#F7F2E5] hover:bg-[#E58A35] hover:text-[#282A22] shadow-[2px_2px_0px_#424B32] transition-colors"
+        className="fixed top-4 right-4 p-2 rounded-lg border-2 border-[#3C342E] bg-[#FAF4E6] text-[#3C342E] hover:bg-[#F5A623] shadow-[2px_2px_0px_#3C342E] transition-colors"
         aria-label="Toggle theme"
       >
         {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
       </button>
 
-      {/* Retro Wordmark */}
+      {/* Clean Minimal Brand Header */}
       <div className="text-center mb-6 space-y-1.5">
-        <div className="flex items-center justify-center gap-3 mb-2">
-          <FolderIcon size={48} />
+        <div className="flex items-center justify-center mb-2">
+          <FolderIcon size={46} />
         </div>
-        <h1 className="font-sans font-light text-4xl sm:text-5xl tracking-[0.16em] text-text leading-none">
-          ALGO<span className="text-[#E58A35] font-normal">VAULT</span>
+        <h1 className="font-sans font-bold text-3xl sm:text-4xl tracking-tight text-[#2B231D] dark:text-[#F1ECE1]">
+          AlgoVault
         </h1>
-        <p className="font-mono text-xs sm:text-sm text-text-muted">
-          Your personal algorithm knowledge system.
+        <p className="font-mono text-xs text-[#2B231D]/85 dark:text-[#A9B1BD]">
+          Your minimal DSA problem notebook & C++ mentor.
         </p>
       </div>
 
-      {/* Nostalgic OS Login Window */}
+      {/* Retro Teal-Amber-Cream Login Window */}
       <div className="w-full max-w-md">
         <RetroWindow
           title={
             mode === 'login'
-              ? 'C:\\ALGOVAULT\\LOGIN.EXE'
+              ? 'Sign In'
               : mode === 'register'
-              ? 'C:\\ALGOVAULT\\REGISTER.EXE'
+              ? 'Create Account'
               : mode === 'forgot'
-              ? 'C:\\ALGOVAULT\\FORGOT_PW.EXE'
-              : 'C:\\ALGOVAULT\\RESET_PW.EXE'
+              ? 'Forgot Password'
+              : 'Reset Password'
           }
           contentClassName="p-6"
         >

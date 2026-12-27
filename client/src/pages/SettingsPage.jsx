@@ -121,7 +121,7 @@ export function SettingsPage() {
   };
 
   return (
-    <RetroWindow title="C:\ALGOVAULT\SETTINGS.INI" onClose={() => navigate('/')}>
+    <RetroWindow title="Settings" onClose={() => navigate('/')}>
     <div className="space-y-6 max-w-4xl">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text">Settings</h1>
@@ -228,39 +228,39 @@ export function SettingsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button
             onClick={() => handleSelectTheme('dark')}
-            className={`p-4 rounded-2xl border-2 text-left transition-colors ${
+            className={`p-4 rounded-xl border-2 text-left transition-colors ${
               theme === 'dark'
-                ? 'border-violet-500 bg-[#0b1120]'
-                : 'border-border bg-surface-muted/40 hover:border-text-muted'
+                ? 'border-[#778EE8] bg-[#182b33]'
+                : 'border-border bg-surface-muted/40 hover:border-border-strong'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <div className="inline-flex items-center gap-2 font-bold text-sm text-text">
-                <Moon className="w-4 h-4 text-[#E58A35]" /> CRT Olive Night
+                <Moon className="w-4 h-4 text-[#F5A623]" /> Night Desktop
               </div>
               {theme === 'dark' && <Badge tone="olive">Active</Badge>}
             </div>
             <p className="text-xs text-text-muted">
-              Muted olive-charcoal terminal aesthetic for late-night coding.
+              Calm deep-teal night palette with warm amber window bars.
             </p>
           </button>
 
           <button
             onClick={() => handleSelectTheme('light')}
-            className={`p-4 rounded-2xl border-2 text-left transition-colors ${
+            className={`p-4 rounded-xl border-2 text-left transition-colors ${
               theme === 'light'
-                ? 'border-[#141414] bg-[#f6f4ec] shadow-[4px_4px_0px_#141414]'
-                : 'border-border bg-surface-muted/40 hover:border-text-muted'
+                ? 'border-[#3C342E] bg-[#34B4C4]/25 shadow-[3px_3px_0px_#3C342E]'
+                : 'border-border bg-surface-muted/40 hover:border-border-strong'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <div className="inline-flex items-center gap-2 font-bold text-sm text-text">
-                <Sun className="w-4 h-4 text-[#E58A35]" /> Cream Graph Desktop
+                <Sun className="w-4 h-4 text-[#F5A623]" /> Teal Retro Desktop
               </div>
               {theme === 'light' && <Badge tone="lime">Active</Badge>}
             </div>
             <p className="text-xs text-text-muted">
-              Warm cream graph paper, olive title bars & vintage yellow folders.
+              Teal grid canvas, amber window bars, and warm cream cards.
             </p>
           </button>
         </div>

@@ -475,8 +475,8 @@ export function AiChatPanel({
               <div
                 className={`rounded-lg px-3.5 py-2.5 ${
                   msg.role === 'user'
-                    ? 'max-w-[85%] bg-[#69734D] text-[#F7F2E5] border-[1.5px] border-[#424B32] text-sm font-medium space-y-2 shadow-[2px_2px_0px_rgba(66,75,50,0.3)]'
-                    : 'w-full rounded-lg border-[1.5px] border-[#424B32] bg-bg-elevated p-3.5'
+                    ? 'max-w-[85%] bg-[#778EE8] text-white border-2 border-[#3C342E] text-sm font-medium space-y-2 shadow-[2px_2px_0px_#3C342E]'
+                    : 'w-full rounded-lg border-2 border-border bg-bg-elevated p-3.5'
                 }`}
               >
                 {msg.role === 'user' && msg.attachments?.length > 0 && (
