@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, ArrowRight, ExternalLink, BookOpen, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
+import { useAiWidget } from '../context/AiWidgetContext';
 import { Card, Button, DifficultyBadge, StatusBadge, EmptyState, Skeleton } from '../components/ui';
 import { RetroWindow } from '../components/retro/RetroWindow';
 import { FolderIcon } from '../components/retro/FolderIcon';
@@ -12,6 +13,7 @@ export function DashboardPage({ onQuickAdd, refreshKey }) {
   const [topics, setTopics] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { openWidget } = useAiWidget();
 
   useEffect(() => {
     let active = true;
@@ -177,7 +179,11 @@ export function DashboardPage({ onQuickAdd, refreshKey }) {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          navigate(`/problems/${p._id}?ai=1`);
+                          openWidget({
+                            problemId: p._id,
+                            problemTitle: p.title,
+                            activeApproachIndex: null,
+                          });
                         }}
                         className="p-1.5 rounded hover:bg-[#778EE8]/20 text-[#495DC4] hover:text-[#2E3E8C]"
                         title="Ask AI about this problem"

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, ExternalLink, Pencil, Trash2, X, BookOpen, Code2, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
+import { useAiWidget } from '../context/AiWidgetContext';
 import {
   Button,
   Input,
@@ -41,6 +42,7 @@ export function ProblemsPage({
 
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { openWidget } = useAiWidget();
 
   useEffect(() => {
     const t = searchParams.get('topic');
@@ -287,7 +289,14 @@ export function ProblemsPage({
                         >
                           <div className="inline-flex items-center gap-1">
                             <button
-                              onClick={() => navigate(`/problems/${p._id}?ai=1`)}
+                              type="button"
+                              onClick={() =>
+                                openWidget({
+                                  problemId: p._id,
+                                  problemTitle: p.title,
+                                  activeApproachIndex: null,
+                                })
+                              }
                               className="p-1.5 rounded hover:bg-[#778EE8]/20 text-[#495DC4] hover:text-[#2E3E8C]"
                               title="Open AI Mentor for this problem"
                             >
@@ -336,7 +345,14 @@ export function ProblemsPage({
                     <StatusBadge status={p.status} />
                     <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
                       <button
-                        onClick={() => navigate(`/problems/${p._id}?ai=1`)}
+                        type="button"
+                        onClick={() =>
+                          openWidget({
+                            problemId: p._id,
+                            problemTitle: p.title,
+                            activeApproachIndex: null,
+                          })
+                        }
                         className="p-1.5 text-[#495DC4]"
                         title="Ask AI"
                       >

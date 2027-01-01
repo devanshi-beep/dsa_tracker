@@ -4,6 +4,7 @@ import { Code2 } from 'lucide-react';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AiWidgetProvider } from './context/AiWidgetContext';
 import { DesktopLayout } from './components/layout/DesktopLayout';
 import { ProblemModal } from './components/problems/ProblemModal';
 import { DashboardPage } from './pages/DashboardPage';
@@ -73,7 +74,7 @@ function AuthenticatedApp() {
   };
 
   return (
-    <>
+    <AiWidgetProvider>
       <Routes>
         <Route element={<DesktopLayout onQuickAdd={() => openQuickAdd()} />}>
           <Route
@@ -123,7 +124,7 @@ function AuthenticatedApp() {
         availablePatterns={availablePatterns}
         onSubmit={handleSaveProblem}
       />
-    </>
+    </AiWidgetProvider>
   );
 }
 

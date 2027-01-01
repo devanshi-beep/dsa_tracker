@@ -118,6 +118,7 @@ export function AiChatPanel({
   problemTitle = null,
   activeApproachIndex = null,
   compact = false,
+  floating = false,
   conversationId: controlledConvId = undefined,
   onConversationCreated,
 }) {
@@ -338,7 +339,9 @@ export function AiChatPanel({
 
   return (
     <div
-      className="flex flex-col h-full gap-3.5 relative"
+      className={`flex flex-col relative ${
+        floating ? 'flex-1 min-h-0 h-full gap-2.5' : 'h-full gap-3.5'
+      }`}
       onDragOver={(e) => {
         e.preventDefault();
         setDragActive(true);
@@ -358,7 +361,7 @@ export function AiChatPanel({
 
       {/* Setup notice */}
       {!aiStatus.configured && (
-        <div className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 flex items-start gap-2.5 text-xs text-text-secondary">
+        <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 flex items-start gap-2.5 text-xs text-text-secondary shrink-0">
           <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
           <div>
             <span className="font-bold text-text">Selected AI provider not configured.</span>{' '}
@@ -379,12 +382,16 @@ export function AiChatPanel({
       )}
 
       {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Sparkles className="w-4 h-4 text-accent-ink shrink-0" />
-          <span className="text-sm font-bold text-text truncate">
-            {problemTitle ? `AI Mentor • ${problemTitle}` : 'AlgoVault AI Mentor'}
-          </span>
+          {!floating && (
+            <>
+              <Sparkles className="w-4 h-4 text-accent-ink shrink-0" />
+              <span className="text-sm font-bold text-text truncate">
+                {problemTitle ? `AI Mentor • ${problemTitle}` : 'AlgoVault AI Mentor'}
+              </span>
+            </>
+          )}
           {aiStatus.configured && aiStatus.provider && (
             <button
               type="button"
@@ -392,12 +399,13 @@ export function AiChatPanel({
               title="Change AI provider in Settings"
             >
               <Badge tone="cyan" className="uppercase text-[10px]">
-                {aiStatus.provider} • {aiStatus.model}
+                {aiStatus.provider}
+                {!floating && aiStatus.model ? ` • ${aiStatus.model}` : ''}
               </Badge>
             </button>
           )}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <Button
             size="sm"
             variant="ghost"
@@ -416,7 +424,7 @@ export function AiChatPanel({
 
       {/* Problem-specific thread switcher */}
       {compact && conversations.length > 1 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0">
           {conversations.map((c) => (
             <button
               key={c._id}
@@ -434,14 +442,20 @@ export function AiChatPanel({
       )}
 
       {/* 8 One-Click AI Action Chips */}
-      <div className="flex flex-wrap gap-1.5">
+      <div
+        className={
+          floating
+            ? 'flex gap-1.5 overflow-x-auto pb-1 shrink-0'
+            : 'flex flex-wrap gap-1.5 shrink-0'
+        }
+      >
         {AI_ACTIONS.map((act) => (
           <button
             key={act.id}
             type="button"
             disabled={sending}
             onClick={() => sendRequest({ action: act.id })}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-border bg-surface-muted/60 text-text-secondary hover:text-text hover:border-border-strong hover:bg-surface-hover transition-colors disabled:opacity-50"
+            className="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-border bg-surface-muted/60 text-text-secondary hover:text-text hover:border-border-strong hover:bg-surface-hover transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
             title={act.label}
           >
             {compact ? act.short : act.label}
@@ -451,8 +465,12 @@ export function AiChatPanel({
 
       {/* Chat Messages Area */}
       <div
-        className={`flex-1 overflow-y-auto rounded-xl border border-border bg-bg-elevated/70 p-4 space-y-4 ${
-          compact ? 'min-h-[260px] max-h-[420px]' : 'min-h-[340px] max-h-[54vh]'
+        className={`flex-1 overflow-y-auto rounded-xl border border-border bg-bg-elevated/70 space-y-3.5 ${
+          floating
+            ? 'min-h-0 p-3'
+            : compact
+            ? 'min-h-[260px] max-h-[420px] p-4'
+            : 'min-h-[340px] max-h-[54vh] p-4'
         }`}
       >
         {!activeConv?.messages?.length ? (
@@ -462,7 +480,7 @@ export function AiChatPanel({
             </div>
             <p className="text-sm font-bold text-text">Ask with text or upload a screenshot</p>
             <p className="text-xs text-text-muted mt-1 max-w-sm">
-              Attach PNG/JPG/WEBP screenshots, paste from clipboard (`Ctrl+V`), or drag & drop
+              Attach PNG/JPG/WEBP screenshots, paste from clipboard (Ctrl+V), or drag &amp; drop
               handwritten notes, LeetCode problems, tree diagrams, or compiler errors.
             </p>
           </div>
@@ -523,7 +541,7 @@ export function AiChatPanel({
       </div>
 
       {error && (
-        <div className="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-500 text-xs font-semibold flex items-center justify-between gap-2">
+        <div className="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-500 text-xs font-semibold flex items-center justify-between gap-2 shrink-0">
           <span>{error}</span>
           {/rate limit/i.test(error) && (
             <button
@@ -539,7 +557,7 @@ export function AiChatPanel({
 
       {/* Pre-Send Image Preview Strip */}
       {(pendingImages.length > 0 || processingImages) && (
-        <div className="flex flex-wrap items-center gap-2.5 p-2.5 rounded-xl border border-border bg-surface-muted/40">
+        <div className="flex flex-wrap items-center gap-2.5 p-2.5 rounded-xl border border-border bg-surface-muted/40 shrink-0">
           {pendingImages.map((img) => (
             <div
               key={img.id}
@@ -576,7 +594,7 @@ export function AiChatPanel({
       )}
 
       {/* Composer */}
-      <form onSubmit={handleSubmit} className="flex gap-2 items-center">
+      <form onSubmit={handleSubmit} className="flex gap-2 items-center shrink-0">
         <input
           ref={fileInputRef}
           type="file"
@@ -604,8 +622,10 @@ export function AiChatPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onPaste={handlePaste}
-          placeholder="Ask a question or paste a screenshot (Ctrl+V)..."
-          className="ui-input flex-1 px-3.5 py-2.5 text-sm"
+          placeholder={
+            floating ? 'Ask AI or paste screenshot...' : 'Ask a question or paste a screenshot (Ctrl+V)...'
+          }
+          className="ui-input flex-1 min-w-0 px-3 py-2 text-sm"
           disabled={sending}
         />
         <Button type="submit" variant="orange" disabled={!canSend} aria-label="Send message">

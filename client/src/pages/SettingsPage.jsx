@@ -114,7 +114,7 @@ export function SettingsPage() {
     setTheme(next);
     try {
       await updateProfile({ preferences: { theme: next } });
-      toast(`Switched to ${next === 'dark' ? 'Dark' : 'Neo-Brutalist Light'} theme`);
+      toast(`Switched to ${next === 'dark' ? 'Night Desktop' : 'Teal Retro Desktop'} theme`);
     } catch {
       // ignore
     }
@@ -122,7 +122,7 @@ export function SettingsPage() {
 
   return (
     <RetroWindow title="Settings" onClose={() => navigate('/')}>
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text">Settings</h1>
         <p className="text-sm text-text-muted mt-1">

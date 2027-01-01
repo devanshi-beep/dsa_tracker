@@ -128,7 +128,7 @@ export function AiAssistantPage() {
         </div>
 
         {/* Main Vintage Messaging Panel */}
-        <div className="lg:col-span-8 p-4 rounded-lg border-2 border-border bg-surface">
+        <div className="lg:col-span-8 min-w-0 p-4 rounded-lg border-2 border-border bg-surface">
           <AiChatPanel
             problemId={activeProblem?._id || null}
             problemTitle={activeProblem?.title || null}
