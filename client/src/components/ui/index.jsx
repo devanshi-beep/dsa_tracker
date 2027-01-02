@@ -1,13 +1,16 @@
 import { forwardRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { cn } from '../../utils/format';
-import { RetroTitleBar } from '../retro/RetroTitleBar';
 
 export function Card({ className, interactive = false, children, ...props }) {
   return (
     <div
-      className={cn('ui-card p-5', interactive && 'ui-card-interactive cursor-pointer', className)}
+      className={cn(
+        'ui-card p-5',
+        interactive && 'ui-card-interactive cursor-pointer',
+        className
+      )}
       {...props}
     >
       {children}
@@ -23,25 +26,26 @@ export function Button({
   ...props
 }) {
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs gap-1.5',
-    md: 'px-4 py-2 text-sm gap-2',
-    lg: 'px-5 py-2.5 text-sm gap-2',
-    icon: 'p-2',
+    sm: 'px-2.5 py-1.5 text-xs gap-1.5 h-8',
+    md: 'px-3.5 py-2 text-sm gap-2 h-9',
+    lg: 'px-4 py-2.5 text-sm gap-2 h-10',
+    icon: 'h-8 w-8 p-0',
   };
 
   const variants = {
     primary: 'ui-btn-primary',
-    orange: 'ui-btn-orange',
+    orange: 'ui-btn-primary',
     secondary: 'ui-btn-secondary',
-    ghost: 'rounded-ctrl text-text-secondary hover:text-text hover:bg-surface-muted transition-colors',
+    ghost:
+      'rounded-ctrl text-text-secondary hover:text-text hover:bg-surface-hover transition-colors font-medium',
     danger:
-      'rounded-ctrl border-[1.5px] border-[#424B32] bg-[#d65a4f] text-white hover:brightness-105 font-bold shadow-[2px_2px_0px_#424B32] transition-all',
+      'rounded-ctrl border border-danger/30 bg-danger/10 text-danger hover:bg-danger hover:text-white font-medium transition-colors',
   };
 
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center font-bold disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap',
+        'inline-flex items-center justify-center disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
         sizes[size],
         variants[variant],
         className
@@ -55,21 +59,21 @@ export function Button({
 
 export function Badge({ tone = 'neutral', className, children }) {
   const tones = {
-    neutral: 'bg-surface-muted text-text-secondary border-border/70',
-    accent: 'bg-[#778EE8]/20 text-[#2E3E8C] border-[#778EE8]',
-    cyan: 'bg-[#34B4C4]/20 text-[#1D5A63] border-[#2899A8]',
-    blue: 'bg-[#778EE8]/20 text-[#2E3E8C] border-[#778EE8]',
-    easy: 'bg-[#dff0e0] text-[#2c5c33] border-[#3f7d47]',
-    medium: 'bg-[#fce9cf] text-[#8d4e08] border-[#c46e10]',
-    hard: 'bg-[#fadbd8] text-[#8c2626] border-[#bf3636]',
-    lime: 'bg-[#F5A623] text-[#2B231D] border-[#3C342E]',
-    olive: 'bg-[#778EE8] text-white border-[#3C342E]',
+    neutral: 'bg-surface-muted text-text-secondary border-border',
+    accent: 'bg-accent-soft text-accent-ink border-accent/25',
+    cyan: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
+    blue: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+    easy: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
+    medium: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
+    hard: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20',
+    lime: 'bg-accent-soft text-accent-ink border-accent/25',
+    olive: 'bg-surface-muted text-text-secondary border-border',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold rounded border whitespace-nowrap uppercase tracking-wide',
+        'inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-md border whitespace-nowrap',
         tones[tone] || tones.neutral,
         className
       )}
@@ -87,6 +91,24 @@ export function DifficultyBadge({ difficulty }) {
 export function StatusBadge({ status }) {
   const map = { Solved: 'easy', Attempted: 'medium', 'Not Started': 'neutral' };
   return <Badge tone={map[status] || 'neutral'}>{status}</Badge>;
+}
+
+export function ProgressBar({ value = 0, max = 100, colorClass = 'bg-accent', className }) {
+  const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  return (
+    <div className={cn('h-1.5 w-full rounded-full bg-surface-muted overflow-hidden', className)}>
+      <motion.div
+        initial={{ width: 0 }}
+        animate={{ width: `${pct}%` }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className={cn(
+          'relative h-full rounded-full overflow-hidden',
+          pct > 0 && 'av-shimmer',
+          colorClass
+        )}
+      />
+    </div>
+  );
 }
 
 export const Input = forwardRef(function Input({ className, ...props }, ref) {
@@ -113,9 +135,9 @@ export function Select({ className, children, ...props }) {
 
 export function Label({ children, required, className }) {
   return (
-    <label className={cn('block text-[11px] font-mono font-bold uppercase tracking-wide text-text-secondary mb-1.5', className)}>
+    <label className={cn('block text-xs font-medium text-text-secondary mb-1.5', className)}>
       {children}
-      {required && <span className="text-[#c0392b] ml-0.5">*</span>}
+      {required && <span className="text-danger ml-0.5">*</span>}
     </label>
   );
 }
@@ -124,24 +146,43 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        'ui-card flex flex-col items-center justify-center text-center py-10 px-6 border-dashed',
+        'ui-card flex flex-col items-center justify-center text-center py-12 px-6 border-dashed',
         className
       )}
     >
       {Icon && (
-        <div className="w-11 h-11 rounded-lg bg-[#F4D75E]/60 border-[1.5px] border-[#424B32] flex items-center justify-center mb-3 text-[#282A22]">
+        <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center mb-3 text-text-secondary">
           <Icon className="w-5 h-5" />
         </div>
       )}
-      <h3 className="text-base font-bold text-text">{title}</h3>
-      {description && <p className="text-xs text-text-muted mt-1 max-w-md">{description}</p>}
+      <h3 className="text-sm font-semibold text-text">{title}</h3>
+      {description && <p className="text-xs text-text-muted mt-1 max-w-sm leading-relaxed">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
 export function Skeleton({ className }) {
-  return <div className={cn('animate-pulse rounded-lg bg-surface-muted border border-border/30', className)} />;
+  return <div className={cn('animate-pulse rounded-lg bg-surface-muted', className)} />;
+}
+
+export function PageHeader({ title, description, actions, className }) {
+  return (
+    <div
+      className={cn(
+        'flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border',
+        className
+      )}
+    >
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight text-text">{title}</h1>
+        {description && (
+          <p className="text-sm text-text-secondary mt-1">{description}</p>
+        )}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+    </div>
+  );
 }
 
 export function Modal({ open, onClose, title, subtitle, size = 'lg', children }) {
@@ -161,7 +202,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'lg', children })
   const sizes = {
     sm: 'max-w-md',
     md: 'max-w-xl',
-    lg: 'max-w-3xl',
+    lg: 'max-w-2xl',
     xl: 'max-w-4xl',
   };
 
@@ -173,28 +214,39 @@ export function Modal({ open, onClose, title, subtitle, size = 'lg', children })
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-[#282A22]/55"
+            transition={{ duration: 0.14 }}
+            className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
             onClick={onClose}
           />
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ duration: 0.16 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={title || 'Dialog'}
             className={cn(
-              'relative retro-window w-full max-h-[90vh] flex flex-col p-0',
+              'relative w-full max-h-[90vh] flex flex-col rounded-xl bg-surface border border-border-strong shadow-panel overflow-hidden',
               sizes[size]
             )}
           >
-            <RetroTitleBar
-              title={title || 'Dialog'}
-              onClose={onClose}
-            />
-            {subtitle && (
-              <div className="px-5 py-2 bg-surface-muted/70 border-b border-border/60 text-xs text-text-muted">
-                {subtitle}
+            <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-border shrink-0">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-text truncate">{title || 'Dialog'}</h2>
+                {subtitle && (
+                  <p className="text-xs text-text-muted mt-0.5 leading-relaxed">{subtitle}</p>
+                )}
               </div>
-            )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-md text-text-muted hover:text-text hover:bg-surface-hover transition-colors shrink-0"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
             <div className="overflow-y-auto px-5 py-4 flex-1">{children}</div>
           </motion.div>
         </div>
@@ -215,8 +267,8 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={onClose} title={title} size="sm">
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-lg bg-[#f6d6d4] border border-[#b83b36] text-[#8e2925] shrink-0">
-          <AlertTriangle className="w-5 h-5" />
+        <div className="p-2 rounded-lg bg-danger/10 border border-danger/20 text-danger shrink-0">
+          <AlertTriangle className="w-4 h-4" />
         </div>
         <p className="text-sm text-text-secondary leading-relaxed">{description}</p>
       </div>

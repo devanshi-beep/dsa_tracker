@@ -4,9 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../api/client';
-import { Button, Input, Label } from '../components/ui';
-import { RetroWindow } from '../components/retro/RetroWindow';
-import { FolderIcon } from '../components/retro/FolderIcon';
+import { Button, Input, Label, Card } from '../components/ui';
+import { AmbientBackdrop } from '../components/layout/AmbientBackdrop';
+import { AiOrb } from '../components/ai/AiOrb';
 
 export function AuthPage() {
   const [mode, setMode] = useState('login'); // login | register | forgot | reset
@@ -45,7 +45,7 @@ export function AuthPage() {
         setInfoMsg(res.message);
         if (res.resetCode) setResetToken(res.resetCode);
         setMode('reset');
-        toast('Reset code generated!');
+        toast('Reset code sent');
       } catch (err) {
         setError(err.message || 'Could not request reset code.');
       } finally {
@@ -70,7 +70,7 @@ export function AuthPage() {
       setSubmitting(true);
       try {
         const res = await api.auth.resetPassword({ token: resetToken.trim(), newPassword: password });
-        toast(res.message || 'Password updated!');
+        toast(res.message || 'Password updated');
         setPassword('');
         setConfirmPassword('');
         setResetToken('');
@@ -101,10 +101,10 @@ export function AuthPage() {
     try {
       if (mode === 'login') {
         await login({ email: email.trim(), password });
-        toast('Welcome back!');
+        toast('Welcome back');
       } else {
         await register({ name: name.trim(), email: email.trim(), password });
-        toast('Account created! Welcome to AlgoVault.');
+        toast('Account created');
       }
     } catch (err) {
       setError(err.message || 'Authentication failed.');
@@ -114,74 +114,66 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 bg-bg text-text relative overflow-hidden">
+      <AmbientBackdrop showGrid />
+
       <button
+        type="button"
         onClick={toggleTheme}
-        className="fixed top-4 right-4 p-2 rounded-lg border-2 border-[#3C342E] bg-[#FAF4E6] text-[#3C342E] hover:bg-[#F5A623] shadow-[2px_2px_0px_#3C342E] transition-colors"
+        className="fixed top-4 right-4 z-20 h-9 w-9 rounded-lg border border-border-strong bg-surface text-text-secondary hover:text-text hover:bg-surface-hover flex items-center justify-center transition-colors"
         aria-label="Toggle theme"
       >
         {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
       </button>
 
-      {/* Clean Minimal Brand Header */}
-      <div className="text-center mb-6 space-y-1.5">
-        <div className="flex items-center justify-center mb-2">
-          <FolderIcon size={46} />
+      <div className="relative z-10 w-full max-w-sm space-y-6">
+        <div className="flex flex-col items-center text-center gap-2">
+          <div className="mb-1">
+            <AiOrb size="lg" />
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight purple-gradient-text">
+            AlgoVault
+          </h1>
+          <p className="text-xs text-text-secondary">
+            Your workspace for DSA problems, C++ solutions, and AI review.
+          </p>
         </div>
-        <h1 className="font-sans font-bold text-3xl sm:text-4xl tracking-tight text-[#2B231D] dark:text-[#F1ECE1]">
-          AlgoVault
-        </h1>
-        <p className="font-mono text-xs text-[#2B231D]/85 dark:text-[#A9B1BD]">
-          Your minimal DSA problem notebook & C++ mentor.
-        </p>
-      </div>
 
-      {/* Retro Teal-Amber-Cream Login Window */}
-      <div className="w-full max-w-md">
-        <RetroWindow
-          title={
-            mode === 'login'
-              ? 'Sign In'
-              : mode === 'register'
-              ? 'Create Account'
-              : mode === 'forgot'
-              ? 'Forgot Password'
-              : 'Reset Password'
-          }
-          contentClassName="p-6"
-        >
+        <Card className="p-6">
           {(mode === 'forgot' || mode === 'reset') && (
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-text-muted hover:text-text mb-4"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-text mb-4"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> BACK TO SIGN IN
+              <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
             </button>
           )}
 
-          <h2 className="text-xl font-bold text-text">
-            {mode === 'login' && 'Sign In'}
-            {mode === 'register' && 'Create Account'}
-            {mode === 'forgot' && 'Forgot Password'}
-            {mode === 'reset' && 'Set New Password'}
+          <h2 className="text-base font-semibold text-text">
+            {mode === 'login' && 'Sign in'}
+            {mode === 'register' && 'Create account'}
+            {mode === 'forgot' && 'Reset password'}
+            {mode === 'reset' && 'Set new password'}
           </h2>
           <p className="text-xs text-text-muted mt-0.5 mb-5">
-            {mode === 'login' && 'Access your saved problems, C++ solutions & AI mentor.'}
-            {mode === 'register' && 'Initialize your personal algorithm workspace.'}
-            {mode === 'forgot' && 'Enter your email to receive a 15-minute reset code.'}
-            {mode === 'reset' && 'Paste the reset code and choose a new password.'}
+            {mode === 'login' && 'Enter your details to open your workspace.'}
+            {mode === 'register' && 'Start organizing your DSA prep in seconds.'}
+            {mode === 'forgot' && 'We will send a 15-minute reset code to your email.'}
+            {mode === 'reset' && 'Paste the reset code and pick a new password.'}
           </p>
 
           {(mode === 'login' || mode === 'register') && (
-            <div className="grid grid-cols-2 p-1 rounded-lg bg-surface-muted border-[1.5px] border-[#424B32] mb-5">
+            <div className="grid grid-cols-2 p-1 rounded-lg bg-bg-elevated border border-border mb-5">
               {['login', 'register'].map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => switchMode(tab)}
-                  className={`py-1.5 text-xs font-mono font-bold rounded uppercase ${
-                    mode === tab ? 'nav-link-active' : 'text-text-muted hover:text-text'
+                  className={`py-1.5 text-xs font-medium rounded-md border transition-colors ${
+                    mode === tab
+                      ? 'bg-surface text-text border-border-strong shadow-sm'
+                      : 'text-text-muted border-transparent hover:text-text'
                   }`}
                 >
                   {tab === 'login' ? 'Sign In' : 'Register'}
@@ -192,13 +184,13 @@ export function AuthPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="p-3 rounded-lg border-[1.5px] border-[#b83b36] bg-[#f6d6d4] text-[#8e2925] text-xs font-semibold">
+              <div className="p-3 rounded-lg border border-danger/30 bg-danger/10 text-danger text-xs font-medium">
                 {error}
               </div>
             )}
 
             {infoMsg && (
-              <div className="p-3 rounded-lg border-[1.5px] border-[#3f6f3b] bg-[#dce8cf] text-[#2f5228] text-xs font-semibold leading-relaxed">
+              <div className="p-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-easy text-xs font-medium leading-relaxed">
                 {infoMsg}
               </div>
             )}
@@ -217,7 +209,7 @@ export function AuthPage() {
 
             {(mode === 'login' || mode === 'register' || mode === 'forgot') && (
               <div>
-                <Label required>Email Address</Label>
+                <Label required>Email</Label>
                 <Input
                   type="email"
                   value={email}
@@ -250,7 +242,7 @@ export function AuthPage() {
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
-                      className="text-[11px] font-mono font-bold text-accent-ink hover:underline"
+                      className="text-[11px] font-medium text-accent-ink hover:underline"
                     >
                       Forgot password?
                     </button>
@@ -268,7 +260,7 @@ export function AuthPage() {
 
             {mode === 'reset' && (
               <div>
-                <Label required>Confirm New Password</Label>
+                <Label required>Confirm Password</Label>
                 <Input
                   type="password"
                   value={confirmPassword}
@@ -279,12 +271,12 @@ export function AuthPage() {
               </div>
             )}
 
-            <Button type="submit" variant="orange" className="w-full" size="lg" disabled={submitting}>
-              <span className="font-mono uppercase tracking-wide">
+            <Button type="submit" className="w-full" size="lg" disabled={submitting}>
+              <span>
                 {submitting
                   ? 'Please wait...'
                   : mode === 'login'
-                  ? 'Launch Workspace'
+                  ? 'Continue'
                   : mode === 'register'
                   ? 'Create Workspace'
                   : mode === 'forgot'
@@ -294,7 +286,7 @@ export function AuthPage() {
               <ArrowRight className="w-4 h-4" />
             </Button>
           </form>
-        </RetroWindow>
+        </Card>
       </div>
     </div>
   );

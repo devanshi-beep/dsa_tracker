@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
-const ThemeContext = createContext({ theme: 'light', toggleTheme: () => {}, setTheme: () => {} });
+const ThemeContext = createContext({ theme: 'dark', toggleTheme: () => {}, setTheme: () => {} });
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
     try {
-      return localStorage.getItem('algopulse-theme') || 'light';
+      return localStorage.getItem('algovault-theme') || 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 
@@ -17,7 +17,7 @@ export function ThemeProvider({ children }) {
     root.setAttribute('data-theme', theme);
     root.classList.toggle('dark', theme === 'dark');
     try {
-      localStorage.setItem('algopulse-theme', theme);
+      localStorage.setItem('algovault-theme', theme);
     } catch {
       // ignore storage errors
     }

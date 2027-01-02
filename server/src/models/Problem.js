@@ -120,6 +120,19 @@ const problemSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    needsRevision: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    lastRevisedAt: {
+      type: Date,
+      default: null,
+    },
+    revisionCount: {
+      type: Number,
+      default: 0,
+    },
     approaches: {
       type: [approachSchema],
       default: [],

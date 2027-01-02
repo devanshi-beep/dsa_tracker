@@ -10,7 +10,10 @@ import { ProblemModal } from './components/problems/ProblemModal';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProblemsPage } from './pages/ProblemsPage';
 import { ProblemDetailPage } from './pages/ProblemDetailPage';
-import { TopicsPatternsPage } from './pages/TopicsPatternsPage';
+import { TopicsPage } from './pages/TopicsPage';
+import { PatternsPage } from './pages/PatternsPage';
+import { ProgressPage } from './pages/ProgressPage';
+import { RevisionPage } from './pages/RevisionPage';
 import { AiAssistantPage } from './pages/AiAssistantPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
@@ -65,7 +68,7 @@ function AuthenticatedApp() {
       bumpRefresh();
     } else {
       const res = await api.problems.create(payload);
-      toast(`Saved "${payload.title}"!`);
+      toast(`Saved "${payload.title}"`);
       bumpRefresh();
       if (res.problem?._id) {
         navigate(`/problems/${res.problem._id}`);
@@ -106,10 +109,19 @@ function AuthenticatedApp() {
           />
           <Route
             path="/topics"
-            element={<TopicsPatternsPage onTaxonomyChanged={loadTaxonomy} refreshKey={refreshKey} />}
+            element={<TopicsPage onTaxonomyChanged={loadTaxonomy} refreshKey={refreshKey} />}
+          />
+          <Route
+            path="/patterns"
+            element={<PatternsPage onTaxonomyChanged={loadTaxonomy} refreshKey={refreshKey} />}
+          />
+          <Route path="/progress" element={<ProgressPage refreshKey={refreshKey} />} />
+          <Route
+            path="/revision"
+            element={<RevisionPage onDataChanged={bumpRefresh} refreshKey={refreshKey} />}
           />
           <Route path="/assistant" element={<AiAssistantPage />} />
-          <Route path="/settings" element={<SettingsPage onDataChanged={bumpRefresh} />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
@@ -133,14 +145,12 @@ function RootRouter() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-bg">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-11 h-11 rounded-lg bg-[#F5A623] border-2 border-[#3C342E] flex items-center justify-center text-[#2B231D] shadow-[3px_3px_0px_#3C342E]">
+          <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center text-accent-ink">
             <Code2 className="w-5 h-5" />
           </div>
-          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#2B231D] dark:text-[#F1ECE1]">
-            Loading AlgoVault...
-          </span>
+          <span className="text-xs font-medium text-text-muted">Loading AlgoVault...</span>
         </div>
       </div>
     );

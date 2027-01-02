@@ -66,6 +66,8 @@ export const api = {
     get: (id) => request(`/problems/${id}`),
     create: (payload) => request('/problems', { method: 'POST', body: payload }),
     update: (id, payload) => request(`/problems/${id}`, { method: 'PUT', body: payload }),
+    toggleRevision: (id, payload = {}) =>
+      request(`/problems/${id}/revision`, { method: 'PATCH', body: payload }),
     remove: (id) => request(`/problems/${id}`, { method: 'DELETE' }),
     addApproach: (id, payload) =>
       request(`/problems/${id}/approaches`, { method: 'POST', body: payload }),

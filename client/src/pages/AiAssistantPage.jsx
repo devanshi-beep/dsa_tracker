@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { MessageSquare, Trash2, Plus } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
-import { Button, Select, Label, Badge } from '../components/ui';
-import { RetroWindow } from '../components/retro/RetroWindow';
+import { Button, Select, Label, Badge, Card, PageHeader } from '../components/ui';
 import { AiChatPanel } from '../components/ai/AiChatPanel';
 
 export function AiAssistantPage() {
@@ -13,7 +11,6 @@ export function AiAssistantPage() {
   const [selectedProblemId, setSelectedProblemId] = useState('');
   const [selectedConvId, setSelectedConvId] = useState(null);
   const { toast } = useToast();
-  const navigate = useNavigate();
 
   const loadData = async () => {
     try {
@@ -40,26 +37,31 @@ export function AiAssistantPage() {
       await api.ai.deleteConversation(id);
       setConversations((prev) => prev.filter((c) => c._id !== id));
       if (selectedConvId === id) setSelectedConvId(null);
-      toast('Conversation deleted', 'info');
+      toast('Chat deleted', 'info');
     } catch (err) {
       toast(err.message, 'error');
     }
   };
 
   return (
-    <RetroWindow title="AI Assistant" onClose={() => navigate('/')}>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Saved Message Logs */}
-        <div className="lg:col-span-4 space-y-4 p-3.5 rounded-lg border-2 border-border bg-bg-elevated h-fit">
+    <div className="space-y-6">
+      <PageHeader
+        title="AI Assistant"
+        description="Explain, dry-run, review, or optimize your C++ solutions — text or screenshots."
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Sidebar: Context & Saved Threads */}
+        <Card className="lg:col-span-4 p-4 space-y-4">
           <div>
-            <Label>Attach Problem Context</Label>
+            <Label>Problem Context</Label>
             <Select
               value={selectedProblemId}
               onChange={(e) => {
                 setSelectedProblemId(e.target.value);
                 setSelectedConvId(null);
               }}
-              className="text-xs"
+              className="text-xs h-9"
             >
               <option value="">General DSA Question</option>
               {problems.map((p) => (
@@ -70,19 +72,19 @@ export function AiAssistantPage() {
             </Select>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-border/50">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">
-              Chat Logs ({conversations.length})
+          <div className="flex items-center justify-between pt-3 border-t border-border">
+            <span className="text-xs font-medium text-text-muted">
+              Chats ({conversations.length})
             </span>
             <Button size="sm" variant="secondary" onClick={() => setSelectedConvId(null)}>
-              <Plus className="w-3 h-3" /> NEW
+              <Plus className="w-3.5 h-3.5" /> New
             </Button>
           </div>
 
           <div className="space-y-1.5 max-h-[420px] overflow-y-auto">
             {conversations.length === 0 ? (
-              <p className="font-mono text-[11px] text-text-muted py-4 text-center">
-                No saved chat logs yet.
+              <p className="text-xs text-text-muted py-6 text-center">
+                No saved chats yet.
               </p>
             ) : (
               conversations.map((c) => (
@@ -92,31 +94,32 @@ export function AiAssistantPage() {
                     setSelectedConvId(c._id);
                     if (c.problem?._id) setSelectedProblemId(c.problem._id);
                   }}
-                  className={`p-2.5 rounded-md border-[1.5px] cursor-pointer flex items-start justify-between gap-2 transition-colors ${
+                  className={`p-2.5 rounded-lg border cursor-pointer flex items-start justify-between gap-2 transition-colors ${
                     selectedConvId === c._id
                       ? 'nav-link-active'
-                      : 'border-[#424B32]/40 bg-surface hover:bg-surface-hover'
+                      : 'border-transparent bg-bg-elevated hover:bg-surface-hover'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <MessageSquare className="w-3 h-3 shrink-0 opacity-75" />
-                      <span className="text-xs font-bold truncate">{c.title}</span>
+                      <MessageSquare className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                      <span className="text-xs font-medium truncate">{c.title}</span>
                     </div>
                     <div className="flex items-center gap-1.5 mt-1">
                       {c.problem?.topic && (
-                        <Badge tone="olive" className="text-[9px] px-1.5 py-0">
+                        <Badge tone="neutral" className="text-[10px] px-1.5 py-0">
                           {c.problem.topic}
                         </Badge>
                       )}
-                      <span className="font-mono text-[10px] opacity-75">
+                      <span className="text-[10px] text-text-muted tabular-nums">
                         {c.messages?.length || 0} msgs
                       </span>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={(e) => handleDeleteConv(e, c._id)}
-                    className="p-1 rounded hover:text-[#d65a4f] opacity-65 hover:opacity-100 shrink-0"
+                    className="p-1 rounded text-text-muted hover:text-danger transition-colors shrink-0"
                     title="Delete chat"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -125,10 +128,10 @@ export function AiAssistantPage() {
               ))
             )}
           </div>
-        </div>
+        </Card>
 
-        {/* Main Vintage Messaging Panel */}
-        <div className="lg:col-span-8 min-w-0 p-4 rounded-lg border-2 border-border bg-surface">
+        {/* Main Chat Panel */}
+        <Card className="lg:col-span-8 min-w-0 p-4 sm:p-5">
           <AiChatPanel
             problemId={activeProblem?._id || null}
             problemTitle={activeProblem?.title || null}
@@ -143,8 +146,8 @@ export function AiAssistantPage() {
               });
             }}
           />
-        </div>
+        </Card>
       </div>
-    </RetroWindow>
+    </div>
   );
 }

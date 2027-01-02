@@ -1,27 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Sun,
-  Moon,
-  Keyboard,
-  Save,
-  User,
-  Sparkles,
-  Lock,
-} from 'lucide-react';
+import { Sun, Moon, Keyboard, Save, User, Sparkles, Lock } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
-import { Card, Button, Input, Label, Badge } from '../components/ui';
-import { RetroWindow } from '../components/retro/RetroWindow';
+import { Card, Button, Input, Label, Badge, Select, PageHeader } from '../components/ui';
 import { KEYBOARD_SHORTCUTS } from '../constants/dsa';
 
 export function SettingsPage() {
   const { user, updateProfile } = useAuth();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
-  const navigate = useNavigate();
 
   const [name, setName] = useState(user?.name || '');
   const [aiStatus, setAiStatus] = useState(null);
@@ -30,7 +19,6 @@ export function SettingsPage() {
   const [savingAi, setSavingAi] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Set / Change Password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -59,7 +47,7 @@ export function SettingsPage() {
         preferences: { theme, aiProvider, aiModel: aiProvider === 'auto' ? '' : aiModel },
       });
       loadAiStatus();
-      toast('AI provider preferences saved!');
+      toast('AI preferences saved');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -72,7 +60,7 @@ export function SettingsPage() {
     setSaving(true);
     try {
       await updateProfile({ name: name.trim() || user?.name, preferences: { theme } });
-      toast('Profile saved!');
+      toast('Profile saved');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -99,7 +87,7 @@ export function SettingsPage() {
     setSavingPassword(true);
     try {
       const res = await api.auth.changePassword({ currentPassword, newPassword });
-      toast(res.message || 'Password updated!');
+      toast(res.message || 'Password updated');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -114,41 +102,78 @@ export function SettingsPage() {
     setTheme(next);
     try {
       await updateProfile({ preferences: { theme: next } });
-      toast(`Switched to ${next === 'dark' ? 'Night Desktop' : 'Teal Retro Desktop'} theme`);
+      toast(`Switched to ${next === 'dark' ? 'Dark' : 'Light'} mode`);
     } catch {
       // ignore
     }
   };
 
   return (
-    <RetroWindow title="Settings" onClose={() => navigate('/')}>
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text">Settings</h1>
-        <p className="text-sm text-text-muted mt-1">
-          Manage your profile, password, theme, and AI provider preferences.
-        </p>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Theme, AI provider, account, and shortcuts."
+      />
 
-      {/* AI Provider & Model Selector */}
+      {/* Appearance */}
+      <Card className="space-y-4">
+        <h2 className="text-sm font-semibold text-text">Appearance</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => handleSelectTheme('dark')}
+            className={`p-4 rounded-xl border text-left transition-colors ${
+              theme === 'dark'
+                ? 'border-accent/40 bg-accent-soft/60'
+                : 'border-border bg-bg-elevated hover:border-border-strong'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-text">
+                <Moon className="w-4 h-4 text-accent-ink" /> Dark
+              </span>
+              {theme === 'dark' && <Badge tone="accent">Active</Badge>}
+            </div>
+            <p className="text-xs text-text-muted">Cosmic purple workspace with live ambient effects.</p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelectTheme('light')}
+            className={`p-4 rounded-xl border text-left transition-colors ${
+              theme === 'light'
+                ? 'border-accent/40 bg-accent-soft/60'
+                : 'border-border bg-bg-elevated hover:border-border-strong'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-text">
+                <Sun className="w-4 h-4 text-amber-500" /> Light
+              </span>
+              {theme === 'light' && <Badge tone="accent">Active</Badge>}
+            </div>
+            <p className="text-xs text-text-muted">Clean daylight surface with subtle borders.</p>
+          </button>
+        </div>
+      </Card>
+
+      {/* AI Provider */}
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-accent-ink" />
-            <h2 className="text-base font-bold text-text">AI Provider & Model (Free Tier)</h2>
+            <h2 className="text-sm font-semibold text-text">AI Provider</h2>
           </div>
           <Badge tone={aiStatus?.configured ? 'easy' : 'medium'}>
             {aiStatus?.configured
-              ? `Active: ${aiStatus.provider.toUpperCase()} (${aiStatus.model})`
-              : 'Not Configured'}
+              ? `${aiStatus.provider.toUpperCase()} · ${aiStatus.model}`
+              : 'Not configured'}
           </Badge>
         </div>
 
         <p className="text-xs text-text-muted leading-relaxed">
-          Choose your preferred free-tier provider. API keys are stored strictly in{' '}
-          <code className="font-mono px-1 rounded bg-surface-muted">server/.env</code> and never
-          exposed to the browser. Max upload: {aiStatus?.maxImageSizeMb || 10} MB per image (PNG,
-          JPG/JPEG, WEBP).
+          API keys stay strictly on the backend (<code className="font-mono px-1 rounded bg-surface-muted">server/.env</code>).
+          Max image size: {aiStatus?.maxImageSizeMb || 10} MB (PNG, JPG, WEBP).
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -169,13 +194,15 @@ export function SettingsPage() {
                     setAiModel('');
                   }
                 }}
-                className={`p-3 rounded-xl border-2 text-left transition-colors ${
-                  active ? 'nav-link-active' : 'border-border bg-surface-muted/40 hover:border-text-muted'
+                className={`p-3 rounded-xl border text-left transition-colors ${
+                  active
+                    ? 'border-accent/40 bg-accent-soft/60 text-text'
+                    : 'border-border bg-bg-elevated hover:border-border-strong text-text-secondary'
                 }`}
               >
-                <div className="text-xs font-bold">{opt.label}</div>
-                <div className="text-[10px] opacity-80 mt-1">
-                  {opt.configured ? 'Key configured ✓' : `Set ${opt.envKey} in .env`}
+                <div className="text-xs font-semibold text-text">{opt.label}</div>
+                <div className="text-[11px] text-text-muted mt-0.5">
+                  {opt.configured ? 'Configured' : `Add ${opt.envKey}`}
                 </div>
               </button>
             );
@@ -186,30 +213,29 @@ export function SettingsPage() {
           const entry = (aiStatus?.catalog || []).find((c) => c.id === aiProvider);
           if (!entry) return null;
           return (
-            <div className="p-4 rounded-xl border border-border bg-surface-muted/30 space-y-3">
+            <div className="p-3.5 rounded-xl border border-border bg-bg-elevated space-y-3">
               {!entry.configured && (
-                <div className="text-xs text-amber-500 font-semibold">
-                  {entry.label} is not configured yet. Get a free key at{' '}
+                <div className="text-xs text-medium">
+                  Add <code className="font-mono">{entry.envKey}</code> to{' '}
+                  <code className="font-mono">server/.env</code>. Get a key at{' '}
                   <a href={entry.keyUrl} target="_blank" rel="noreferrer" className="underline">
                     {entry.keyUrl}
-                  </a>{' '}
-                  and add <code className="font-mono">{entry.envKey}=your_key</code> to{' '}
-                  <code className="font-mono">server/.env</code>.
+                  </a>
+                  .
                 </div>
               )}
               <div>
-                <Label>Select Model for {entry.label}</Label>
-                <select
+                <Label>Model</Label>
+                <Select
                   value={aiModel || entry.defaultModel}
                   onChange={(e) => setAiModel(e.target.value)}
-                  className="ui-input w-full px-3.5 py-2.5 text-sm cursor-pointer"
                 >
                   {entry.models.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
           );
@@ -217,52 +243,8 @@ export function SettingsPage() {
 
         <div className="flex justify-end">
           <Button size="sm" onClick={handleSaveAiSettings} disabled={savingAi}>
-            <Save className="w-3.5 h-3.5" /> {savingAi ? 'Saving...' : 'Save AI Preferences'}
+            <Save className="w-3.5 h-3.5" /> {savingAi ? 'Saving...' : 'Save AI Settings'}
           </Button>
-        </div>
-      </Card>
-
-      {/* Appearance Theme */}
-      <Card className="space-y-4">
-        <h2 className="text-base font-bold text-text">Appearance Theme</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button
-            onClick={() => handleSelectTheme('dark')}
-            className={`p-4 rounded-xl border-2 text-left transition-colors ${
-              theme === 'dark'
-                ? 'border-[#778EE8] bg-[#182b33]'
-                : 'border-border bg-surface-muted/40 hover:border-border-strong'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <div className="inline-flex items-center gap-2 font-bold text-sm text-text">
-                <Moon className="w-4 h-4 text-[#F5A623]" /> Night Desktop
-              </div>
-              {theme === 'dark' && <Badge tone="olive">Active</Badge>}
-            </div>
-            <p className="text-xs text-text-muted">
-              Calm deep-teal night palette with warm amber window bars.
-            </p>
-          </button>
-
-          <button
-            onClick={() => handleSelectTheme('light')}
-            className={`p-4 rounded-xl border-2 text-left transition-colors ${
-              theme === 'light'
-                ? 'border-[#3C342E] bg-[#34B4C4]/25 shadow-[3px_3px_0px_#3C342E]'
-                : 'border-border bg-surface-muted/40 hover:border-border-strong'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <div className="inline-flex items-center gap-2 font-bold text-sm text-text">
-                <Sun className="w-4 h-4 text-[#F5A623]" /> Teal Retro Desktop
-              </div>
-              {theme === 'light' && <Badge tone="lime">Active</Badge>}
-            </div>
-            <p className="text-xs text-text-muted">
-              Teal grid canvas, amber window bars, and warm cream cards.
-            </p>
-          </button>
         </div>
       </Card>
 
@@ -270,35 +252,34 @@ export function SettingsPage() {
       <Card>
         <div className="flex items-center gap-2 mb-4">
           <User className="w-4 h-4 text-accent-ink" />
-          <h2 className="text-base font-bold text-text">Profile</h2>
+          <h2 className="text-sm font-semibold text-text">Profile</h2>
         </div>
         <form onSubmit={handleSaveProfile} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Display Name</Label>
+            <Label>Name</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div>
             <Label>Email</Label>
-            <Input value={user?.email || ''} disabled className="opacity-70" />
+            <Input value={user?.email || ''} disabled className="opacity-60" />
           </div>
-          <div className="sm:col-span-2 flex justify-end pt-2">
-            <Button type="submit" disabled={saving}>
-              <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : 'Save Profile'}
+          <div className="sm:col-span-2 flex justify-end">
+            <Button type="submit" size="sm" disabled={saving}>
+              <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save Profile'}
             </Button>
           </div>
         </form>
       </Card>
 
-      {/* Set / Change Password */}
+      {/* Change Password */}
       <Card>
         <div className="flex items-center gap-2 mb-4">
           <Lock className="w-4 h-4 text-accent-ink" />
-          <h2 className="text-base font-bold text-text">Set / Change Password</h2>
+          <h2 className="text-sm font-semibold text-text">Password</h2>
         </div>
         <form onSubmit={handleChangePassword} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {passwordError && (
-            <div className="sm:col-span-3 p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-500 text-xs font-semibold">
+            <div className="sm:col-span-3 p-3 rounded-lg border border-danger/30 bg-danger/10 text-danger text-xs font-medium">
               {passwordError}
             </div>
           )}
@@ -323,7 +304,7 @@ export function SettingsPage() {
             />
           </div>
           <div>
-            <Label required>Confirm New Password</Label>
+            <Label required>Confirm Password</Label>
             <Input
               type="password"
               value={confirmPassword}
@@ -332,10 +313,9 @@ export function SettingsPage() {
               autoComplete="new-password"
             />
           </div>
-          <div className="sm:col-span-3 flex justify-end pt-1">
-            <Button type="submit" disabled={savingPassword}>
-              <Lock className="w-4 h-4" />
-              {savingPassword ? 'Updating...' : 'Update Password'}
+          <div className="sm:col-span-3 flex justify-end">
+            <Button type="submit" size="sm" disabled={savingPassword}>
+              <Lock className="w-3.5 h-3.5" /> {savingPassword ? 'Updating...' : 'Update Password'}
             </Button>
           </div>
         </form>
@@ -345,20 +325,20 @@ export function SettingsPage() {
       <Card className="space-y-3">
         <div className="flex items-center gap-2">
           <Keyboard className="w-4 h-4 text-accent-ink" />
-          <h2 className="text-base font-bold text-text">Keyboard Shortcuts</h2>
+          <h2 className="text-sm font-semibold text-text">Shortcuts</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {KEYBOARD_SHORTCUTS.map((sc) => (
             <div
               key={sc.label}
-              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-muted/50 border border-border/60"
+              className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-bg-elevated border border-border"
             >
-              <span className="text-xs font-medium text-text-secondary">{sc.label}</span>
+              <span className="text-xs text-text-secondary">{sc.label}</span>
               <div className="flex items-center gap-1 shrink-0">
                 {sc.keys.map((k) => (
                   <kbd
                     key={k}
-                    className="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-surface border border-border text-text"
+                    className="px-1.5 py-0.5 text-[10px] font-mono font-medium rounded bg-surface border border-border-strong text-text"
                   >
                     {k}
                   </kbd>
@@ -369,6 +349,5 @@ export function SettingsPage() {
         </div>
       </Card>
     </div>
-    </RetroWindow>
   );
 }

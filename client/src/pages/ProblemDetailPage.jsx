@@ -14,6 +14,7 @@ import {
   Lightbulb,
   Clock,
   HardDrive,
+  RotateCcw,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
@@ -29,8 +30,8 @@ import {
   Label,
   ConfirmDialog,
   Skeleton,
+  Card,
 } from '../components/ui';
-import { RetroWindow } from '../components/retro/RetroWindow';
 import { CppCodeBlock } from '../components/code/CppCodeBlock';
 import { CppCodeEditor } from '../components/code/CppCodeEditor';
 import { formatShortDate } from '../utils/format';
@@ -86,7 +87,6 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
     loadProblem();
   }, [loadProblem, refreshKey]);
 
-  // Share the currently viewed problem & approach tab with the floating AI widget
   useEffect(() => {
     if (!problem) return;
     setActiveProblemContext({
@@ -100,7 +100,6 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
     return () => clearActiveProblemContext();
   }, [clearActiveProblemContext]);
 
-  // Legacy ?ai=1 support opens the floating widget cleanly
   useEffect(() => {
     if (problem && searchParams.get('ai') === '1') {
       openWidget({
@@ -110,6 +109,19 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
       });
     }
   }, [problem, searchParams, openWidget, activeIdx]);
+
+  const handleToggleRevision = async () => {
+    try {
+      const res = await api.problems.toggleRevision(problem._id, {
+        needsRevision: !problem.needsRevision,
+      });
+      setProblem(res.problem);
+      toast(res.problem.needsRevision ? 'Flagged for revision' : 'Removed from revision', 'info');
+      onDataChanged?.();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
 
   const openAddApproach = () => {
     const count = (problem?.approaches || []).length;
@@ -181,7 +193,7 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
       setProblem(res.problem);
       setActiveIdx((prev) => Math.max(0, Math.min(prev, (res.problem.approaches?.length || 1) - 1)));
       setDeleteApproachTarget(null);
-      toast('Approach removed', 'info');
+      toast('Solution removed', 'info');
       onDataChanged?.();
     } catch (err) {
       toast(err.message, 'error');
@@ -218,9 +230,10 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
 
   if (loading && !problem) {
     return (
-      <RetroWindow title="Loading..." onClose={() => navigate('/problems')}>
-        <Skeleton className="h-64 w-full" />
-      </RetroWindow>
+      <div className="space-y-6">
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-72 w-full" />
+      </div>
     );
   }
   if (!problem) return null;
@@ -229,281 +242,263 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
   const activeApproach = approaches[activeIdx] || null;
 
   return (
-    <div className="space-y-4">
-      <RetroWindow title={problem.title} onClose={() => navigate('/problems')}>
-        <div className="space-y-6">
-          {/* Problem Header */}
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b-2 border-dashed border-border/30">
-            <div className="space-y-2.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => navigate('/problems')}
-                className="inline-flex items-center gap-1 text-xs font-mono font-bold text-text-muted hover:text-text"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Problems
-              </button>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <DifficultyBadge difficulty={problem.difficulty} />
-                <StatusBadge status={problem.status} />
-                <Badge tone="neutral">{problem.topic}</Badge>
-                {(problem.patterns || []).map((pat) => (
-                  <button
-                    key={pat}
-                    type="button"
-                    onClick={() => navigate(`/problems?pattern=${encodeURIComponent(pat)}`)}
-                  >
-                    <Badge tone="cyan">{pat}</Badge>
-                  </button>
-                ))}
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-text tracking-tight">
-                {problem.title}
-              </h1>
-              <div className="font-mono text-[11px] text-text-muted">
-                {problem.platform} · Added {formatShortDate(problem.createdAt)}
-                {problem.dateSolved ? ` · Solved ${formatShortDate(problem.dateSolved)}` : ''}
-              </div>
-            </div>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="space-y-4 pb-6 border-b border-border">
+        <button
+          type="button"
+          onClick={() => navigate('/problems')}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-text transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Problems
+        </button>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {problem.url && (
-                <a
-                  href={problem.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ui-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="space-y-2.5 min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-text">
+              {problem.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <DifficultyBadge difficulty={problem.difficulty} />
+              <StatusBadge status={problem.status} />
+              <Badge tone="neutral">{problem.topic}</Badge>
+              {(problem.patterns || []).map((pat) => (
+                <button
+                  key={pat}
+                  type="button"
+                  onClick={() => navigate(`/problems?pattern=${encodeURIComponent(pat)}`)}
                 >
-                  <ExternalLink className="w-3.5 h-3.5" /> Problem Link
-                </a>
-              )}
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() =>
-                  openWidget({
-                    problemId: problem._id,
-                    problemTitle: problem.title,
-                    activeApproachIndex: approaches.length > 0 ? activeIdx : null,
-                  })
-                }
-              >
-                <Sparkles className="w-3.5 h-3.5" /> Ask AI
-              </Button>
-              <Button variant="secondary" size="sm" onClick={() => onEditProblem(problem)}>
-                <Pencil className="w-3.5 h-3.5" /> Edit
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => setDeleteProblemOpen(true)}
-                title="Delete problem"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </Button>
+                  <Badge tone="cyan">{pat}</Badge>
+                </button>
+              ))}
+            </div>
+            <div className="text-xs text-text-muted">
+              {problem.platform} · Added {formatShortDate(problem.createdAt)}
+              {problem.dateSolved ? ` · Solved ${formatShortDate(problem.dateSolved)}` : ''}
             </div>
           </div>
 
-          {/* Description & Notes */}
-          {(problem.description || problem.notes) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {problem.description && (
-                <div className="p-4 rounded-lg border-2 border-border bg-bg-elevated">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
-                    Problem Statement / Summary
-                  </div>
-                  <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
-                    {problem.description}
-                  </p>
-                </div>
-              )}
-              {problem.notes && (
-                <div className="p-4 rounded-lg border-2 border-border bg-[#FCE9CF]/75">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#8D4E08] mb-1.5">
-                    Personal Notes
-                  </div>
-                  <p className="text-sm text-[#3C342E] whitespace-pre-wrap leading-relaxed">
-                    {problem.notes}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {problem.url && (
+              <a
+                href={problem.url}
+                target="_blank"
+                rel="noreferrer"
+                className="ui-btn-secondary h-8 px-2.5 text-xs inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" /> Problem Link
+              </a>
+            )}
+            <Button
+              variant={problem.needsRevision ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={handleToggleRevision}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              {problem.needsRevision ? 'Flagged' : 'Revise'}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                openWidget({
+                  problemId: problem._id,
+                  problemTitle: problem.title,
+                  activeApproachIndex: approaches.length > 0 ? activeIdx : null,
+                })
+              }
+            >
+              <Sparkles className="w-3.5 h-3.5 text-accent-ink" /> Ask AI
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onEditProblem(problem)} title="Edit problem">
+              <Pencil className="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => setDeleteProblemOpen(true)} title="Delete problem">
+              <Trash2 className="w-4 h-4 text-danger" />
+            </Button>
+          </div>
+        </div>
+      </div>
 
-          {/* Full-Width C++ Solutions Workspace */}
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-[#778EE8]" />
-                <h2 className="text-sm font-mono font-bold uppercase tracking-wide text-text">
-                  C++ Solutions ({approaches.length})
-                </h2>
-              </div>
+      {/* Problem Description & Personal Notes */}
+      {(problem.description || problem.notes) && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {problem.description && (
+            <Card className="p-4 space-y-1.5">
+              <div className="text-xs font-medium text-text-muted">Problem Explanation</div>
+              <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
+                {problem.description}
+              </p>
+            </Card>
+          )}
+          {problem.notes && (
+            <Card className="p-4 space-y-1.5 border-accent/25 bg-accent-soft/40">
+              <div className="text-xs font-medium text-accent-ink">Notes</div>
+              <p className="text-sm text-text whitespace-pre-wrap leading-relaxed">
+                {problem.notes}
+              </p>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* Solutions Workspace */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-text">
+            Solutions ({approaches.length})
+          </h2>
+          <Button size="sm" onClick={openAddApproach}>
+            <Plus className="w-3.5 h-3.5" /> Add Solution
+          </Button>
+        </div>
+
+        {approaches.length === 0 ? (
+          <Card className="p-10 text-center border-dashed space-y-2.5">
+            <Code2 className="w-7 h-7 text-text-muted mx-auto" />
+            <p className="text-sm font-semibold text-text">No solutions yet</p>
+            <p className="text-xs text-text-muted max-w-sm mx-auto">
+              Add your Brute Force, Better, or Optimal C++ solution to keep everything organized.
+            </p>
+            <div className="pt-1">
               <Button size="sm" onClick={openAddApproach}>
-                <Plus className="w-3.5 h-3.5" /> Add Solution
+                <Plus className="w-3.5 h-3.5" /> Add First Solution
               </Button>
             </div>
+          </Card>
+        ) : (
+          <div className="space-y-5">
+            {/* Approach Tabs */}
+            <div className="flex flex-wrap gap-1 border-b border-border pb-2.5">
+              {approaches.map((ap, idx) => (
+                <button
+                  key={ap._id}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    idx === activeIdx
+                      ? 'nav-link-active'
+                      : 'text-text-secondary hover:text-text hover:bg-surface-hover'
+                  }`}
+                >
+                  {idx + 1}. {ap.name}
+                </button>
+              ))}
+            </div>
 
-            {approaches.length === 0 ? (
-              <div className="p-10 rounded-lg border-2 border-dashed border-border/60 bg-bg-elevated text-center space-y-2.5">
-                <Code2 className="w-8 h-8 text-text-muted mx-auto" />
-                <p className="text-sm font-bold text-text">No solutions saved yet</p>
-                <p className="text-xs text-text-muted max-w-md mx-auto">
-                  Add your Brute Force, Better, or Optimal C++17 implementation using the syntax-highlighted editor.
-                </p>
-                <div className="pt-1">
-                  <Button size="sm" onClick={openAddApproach}>
-                    <Plus className="w-3.5 h-3.5" /> Add First Solution
-                  </Button>
-                </div>
-              </div>
-            ) : (
+            {activeApproach && (
               <div className="space-y-5">
-                {/* Approach Tabs */}
-                <div className="flex flex-wrap gap-1.5 border-b-2 border-border pb-2.5">
-                  {approaches.map((ap, idx) => (
-                    <button
-                      key={ap._id}
-                      type="button"
-                      onClick={() => setActiveIdx(idx)}
-                      className={`px-3.5 py-1.5 rounded-lg border-2 font-mono text-xs font-bold transition-colors ${
-                        idx === activeIdx
-                          ? 'bg-[#778EE8] text-white border-[#3C342E] shadow-[2px_2px_0px_#3C342E]'
-                          : 'bg-bg-elevated text-text-secondary border-border/40 hover:bg-surface-hover hover:text-text'
-                      }`}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-lg font-semibold text-text">{activeApproach.name}</h3>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => handleMoveApproach(activeIdx, -1)}
+                      disabled={activeIdx === 0}
+                      title="Move left"
                     >
-                      {idx + 1}. {ap.name}
-                    </button>
-                  ))}
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => handleMoveApproach(activeIdx, 1)}
+                      disabled={activeIdx === approaches.length - 1}
+                      title="Move right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => openEditApproach(activeApproach)}>
+                      <Pencil className="w-3.5 h-3.5" /> Edit
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setDeleteApproachTarget(activeApproach)}
+                      title="Delete solution"
+                    >
+                      <Trash2 className="w-4 h-4 text-danger" />
+                    </Button>
+                  </div>
                 </div>
 
-                {activeApproach && (
-                  <div className="space-y-5">
-                    {/* Approach title + reorder/edit controls */}
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="text-xl font-bold text-text">{activeApproach.name}</h3>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleMoveApproach(activeIdx, -1)}
-                          disabled={activeIdx === 0}
-                          className="p-1.5 rounded border-[1.5px] border-border bg-surface hover:bg-surface-hover disabled:opacity-35"
-                          title="Move left"
-                        >
-                          <ChevronLeft className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleMoveApproach(activeIdx, 1)}
-                          disabled={activeIdx === approaches.length - 1}
-                          className="p-1.5 rounded border-[1.5px] border-border bg-surface hover:bg-surface-hover disabled:opacity-35"
-                          title="Move right"
-                        >
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                        <Button size="sm" variant="secondary" onClick={() => openEditApproach(activeApproach)}>
-                          <Pencil className="w-3 h-3" /> Edit
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setDeleteApproachTarget(activeApproach)}
-                          title="Delete solution"
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-[#bf3636]" />
-                        </Button>
+                {(activeApproach.timeComplexity || activeApproach.spaceComplexity) && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                    <Card className="p-3.5 flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center shrink-0">
+                        <Clock className="w-4 h-4" />
                       </div>
-                    </div>
-
-                    {/* Clear Complexity Analysis Row */}
-                    {(activeApproach.timeComplexity || activeApproach.spaceComplexity) && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
-                        <div className="p-3 rounded-lg border-2 border-border bg-bg-elevated flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-md bg-[#778EE8]/20 text-[#3F52A8] dark:text-[#9CB0FA] flex items-center justify-center shrink-0">
-                            <Clock className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="font-mono text-[10px] font-bold uppercase text-text-muted">
-                              Time Complexity
-                            </div>
-                            <div className="font-mono text-sm font-bold text-text">
-                              {activeApproach.timeComplexity || '—'}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="p-3 rounded-lg border-2 border-border bg-bg-elevated flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-md bg-[#3f7d47]/15 text-easy flex items-center justify-center shrink-0">
-                            <HardDrive className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="font-mono text-[10px] font-bold uppercase text-text-muted">
-                              Space Complexity
-                            </div>
-                            <div className="font-mono text-sm font-bold text-text">
-                              {activeApproach.spaceComplexity || '—'}
-                            </div>
-                          </div>
+                      <div>
+                        <div className="text-[11px] text-text-muted">Time Complexity</div>
+                        <div className="font-mono text-sm font-semibold text-text">
+                          {activeApproach.timeComplexity || '—'}
                         </div>
                       </div>
-                    )}
+                    </Card>
+                    <Card className="p-3.5 flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-easy flex items-center justify-center shrink-0">
+                        <HardDrive className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-[11px] text-text-muted">Space Complexity</div>
+                        <div className="font-mono text-sm font-semibold text-text">
+                          {activeApproach.spaceComplexity || '—'}
+                        </div>
+                      </div>
+                    </Card>
+                  </div>
+                )}
 
-                    {/* Explanation Section */}
-                    {activeApproach.explanation && (
-                      <div className="p-4 rounded-lg border-2 border-border bg-bg-elevated space-y-1.5">
-                        <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">
-                          Algorithm Explanation
+                {activeApproach.explanation && (
+                  <Card className="p-4 space-y-1.5">
+                    <div className="text-xs font-medium text-text-muted">Approach & Algorithm</div>
+                    <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
+                      {activeApproach.explanation}
+                    </p>
+                  </Card>
+                )}
+
+                <div className="space-y-1.5">
+                  <div className="text-xs font-medium text-text-muted">C++ Solution</div>
+                  <CppCodeBlock
+                    code={activeApproach.code}
+                    title={`${activeApproach.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.cpp`}
+                    maxHeight="560px"
+                  />
+                </div>
+
+                {(activeApproach.observations || activeApproach.mistakes) && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {activeApproach.observations && (
+                      <Card className="p-4 space-y-1.5 border-emerald-500/25 bg-emerald-500/5">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-easy">
+                          <Lightbulb className="w-3.5 h-3.5" /> Observations & Dry Run
                         </div>
                         <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
-                          {activeApproach.explanation}
+                          {activeApproach.observations}
                         </p>
-                      </div>
+                      </Card>
                     )}
-
-                    {/* Full-Width C++17 Implementation */}
-                    <div className="space-y-1.5">
-                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">
-                        C++17 Implementation
-                      </div>
-                      <CppCodeBlock
-                        code={activeApproach.code}
-                        title={`${activeApproach.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.cpp`}
-                        maxHeight="560px"
-                      />
-                    </div>
-
-                    {/* Observations & Mistakes */}
-                    {(activeApproach.observations || activeApproach.mistakes) && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {activeApproach.observations && (
-                          <div className="p-4 rounded-lg border-2 border-[#3f7d47] bg-[#dff0e0] space-y-1.5">
-                            <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#2c5c33]">
-                              <Lightbulb className="w-3.5 h-3.5" /> Key Observations
-                            </div>
-                            <p className="text-sm text-[#2b231d] whitespace-pre-wrap leading-relaxed">
-                              {activeApproach.observations}
-                            </p>
-                          </div>
-                        )}
-                        {activeApproach.mistakes && (
-                          <div className="p-4 rounded-lg border-2 border-[#bf3636] bg-[#fadbd8] space-y-1.5">
-                            <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#8c2626]">
-                              <AlertTriangle className="w-3.5 h-3.5" /> Mistakes / Edge Cases
-                            </div>
-                            <p className="text-sm text-[#2b231d] whitespace-pre-wrap leading-relaxed">
-                              {activeApproach.mistakes}
-                            </p>
-                          </div>
-                        )}
-                      </div>
+                    {activeApproach.mistakes && (
+                      <Card className="p-4 space-y-1.5 border-rose-500/25 bg-rose-500/5">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-hard">
+                          <AlertTriangle className="w-3.5 h-3.5" /> Edge Cases & Mistakes
+                        </div>
+                        <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
+                          {activeApproach.mistakes}
+                        </p>
+                      </Card>
                     )}
                   </div>
                 )}
               </div>
             )}
           </div>
-        </div>
-      </RetroWindow>
+        )}
+      </section>
 
-      {/* Add / Edit Solution Modal with VS Code Dark+ Live C++17 Code Editor */}
+      {/* Add / Edit Solution Modal */}
       <Modal
         open={approachModalOpen}
         onClose={() => setApproachModalOpen(false)}
@@ -542,7 +537,7 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
           </div>
 
           <div>
-            <Label>C++17 Code Editor</Label>
+            <Label>C++ Code</Label>
             <CppCodeEditor
               value={approachForm.code}
               onChange={(code) => setApproachForm((f) => ({ ...f, code }))}
@@ -553,32 +548,34 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
           </div>
 
           <div>
-            <Label>Explanation</Label>
+            <Label>Approach & Algorithm</Label>
             <Textarea
               value={approachForm.explanation}
               onChange={(e) => setApproachForm((f) => ({ ...f, explanation: e.target.value }))}
-              placeholder="Explain the logic and why this approach works..."
+              placeholder="Explain the intuition and step-by-step algorithm..."
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Observations</Label>
+              <Label>Observations / Dry Run</Label>
               <Textarea
                 value={approachForm.observations}
                 onChange={(e) => setApproachForm((f) => ({ ...f, observations: e.target.value }))}
+                placeholder="Example trace or key takeaway..."
               />
             </div>
             <div>
-              <Label>Mistakes / Edge Cases</Label>
+              <Label>Edge Cases / Mistakes</Label>
               <Textarea
                 value={approachForm.mistakes}
                 onChange={(e) => setApproachForm((f) => ({ ...f, mistakes: e.target.value }))}
+                placeholder="Empty input, overflow, duplicates..."
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-border/30">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setApproachModalOpen(false)}>
               Cancel
             </Button>
@@ -594,7 +591,7 @@ export function ProblemDetailPage({ onEditProblem, onDataChanged, refreshKey }) 
         onClose={() => setDeleteProblemOpen(false)}
         onConfirm={handleDeleteProblem}
         title="Delete Problem"
-        description={`Permanently delete "${problem.title}" and all saved solutions?`}
+        description={`Delete "${problem.title}" and all saved solutions?`}
         confirmText="Delete"
       />
 

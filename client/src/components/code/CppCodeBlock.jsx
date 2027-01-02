@@ -26,7 +26,7 @@ export function CppCodeBlock({ code = '', title = 'cpp', maxHeight = '460px' }) 
 
   return (
     <div
-      className="rounded-lg overflow-hidden border-2 border-[#3C3C3C] shadow-[3px_3px_0px_rgba(60,52,46,0.28)]"
+      className="rounded-xl overflow-hidden border border-border-strong"
       style={{ backgroundColor: VSCODE_COLORS.bg }}
     >
       {/* VS Code / ChatGPT clean dark header */}

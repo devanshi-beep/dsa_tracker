@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {
   sanitizeHttpUrl,
   computeDashboardStats,
+  computeStreak,
+  computeWeeklyActivity,
+  pickDailyFocus,
   buildProblemContextText,
   parseDateInput,
 } from '../src/utils/calculations.js';
@@ -47,6 +50,34 @@ test('computeDashboardStats aggregates totals, solved, and difficulty counts acc
     mediumSolved: 1,
     hardSolved: 1,
   });
+});
+
+test('computeStreak and computeWeeklyActivity calculate strictly from real Solved dates', () => {
+  const now = new Date(2027, 0, 2, 12, 0, 0); // Jan 2, 2027
+  const problems = [
+    { status: 'Solved', dateSolved: new Date(2027, 0, 2, 10, 0) },
+    { status: 'Solved', dateSolved: new Date(2027, 0, 1, 10, 0) },
+    { status: 'Solved', dateSolved: new Date(2026, 11, 31, 10, 0) },
+    { status: 'Solved', dateSolved: new Date(2026, 11, 31, 15, 0) },
+    { status: 'Attempted', dateSolved: new Date(2026, 11, 30, 10, 0) },
+  ];
+  assert.equal(computeStreak(problems, now), 3);
+
+  const week = computeWeeklyActivity(problems, now);
+  assert.equal(week.length, 7);
+  assert.equal(week[6].count, 1); // Jan 2
+  assert.equal(week[5].count, 1); // Jan 1
+  assert.equal(week[4].count, 2); // Dec 31
+  assert.equal(week[3].count, 0); // Dec 30 (Attempted excluded)
+});
+
+test('pickDailyFocus prefers revision problems, then unsolved, and returns null when empty', () => {
+  assert.equal(pickDailyFocus([]), null);
+  const pick = pickDailyFocus([
+    { _id: '1', title: 'A', status: 'Solved', needsRevision: false },
+    { _id: '2', title: 'B', status: 'Solved', needsRevision: true },
+  ]);
+  assert.equal(pick._id, '2');
 });
 
 test('buildProblemContextText includes metadata and marks active C++ approach', () => {

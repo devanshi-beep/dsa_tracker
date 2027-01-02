@@ -2,7 +2,14 @@ import express from 'express';
 import { Problem } from '../models/Problem.js';
 import { AiConversation } from '../models/AiConversation.js';
 import { requireAuth } from '../middleware/auth.js';
-import { computeDashboardStats, parseDateInput, sanitizeHttpUrl } from '../utils/calculations.js';
+import {
+  computeDashboardStats,
+  computeStreak,
+  computeWeeklyActivity,
+  pickDailyFocus,
+  parseDateInput,
+  sanitizeHttpUrl,
+} from '../utils/calculations.js';
 
 const router = express.Router();
 router.use(requireAuth);
@@ -18,12 +25,15 @@ function normalizeProblem(doc) {
   return p;
 }
 
-// Minimal dashboard summary endpoint
+// Dashboard summary endpoint (all values derived from real MongoDB records)
 router.get('/summary/dashboard', async (req, res, next) => {
   try {
     const problemsRaw = await Problem.find({ user: req.userId }).lean();
     const problems = problemsRaw.map(normalizeProblem);
     const stats = computeDashboardStats(problems);
+    const streak = computeStreak(problems);
+    const weeklyActivity = computeWeeklyActivity(problems);
+    const dailyFocus = pickDailyFocus(problems);
 
     const recentlyAdded = [...problems]
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -33,7 +43,31 @@ router.get('/summary/dashboard', async (req, res, next) => {
       .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
       .slice(0, 6);
 
-    res.json({ stats, recentlyAdded, recentlyUpdated });
+    const recentlySolved = [...problems]
+      .filter((p) => p.status === 'Solved')
+      .sort((a, b) => new Date(b.dateSolved || b.updatedAt || b.createdAt) - new Date(a.dateSolved || a.updatedAt || a.createdAt))
+      .slice(0, 5);
+
+    const continueLearning = [...problems]
+      .filter((p) => p.status !== 'Solved')
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+      .slice(0, 4);
+
+    const revisionCount = problems.filter((p) => p.needsRevision).length;
+    const totalRevised = problems.reduce((sum, p) => sum + (p.revisionCount || 0), 0);
+
+    res.json({
+      stats,
+      streak,
+      weeklyActivity,
+      dailyFocus,
+      recentlyAdded,
+      recentlyUpdated,
+      recentlySolved,
+      continueLearning,
+      revisionCount,
+      totalRevised,
+    });
   } catch (err) {
     next(err);
   }
@@ -41,7 +75,7 @@ router.get('/summary/dashboard', async (req, res, next) => {
 
 router.get('/', async (req, res, next) => {
   try {
-    const { search, topic, pattern, difficulty, platform, status, sort = 'date_added_desc' } = req.query;
+    const { search, topic, pattern, difficulty, platform, status, revision, sort = 'date_added_desc' } = req.query;
     const filter = { user: req.userId };
 
     if (topic) filter.topic = topic;
@@ -49,6 +83,7 @@ router.get('/', async (req, res, next) => {
     if (difficulty) filter.difficulty = difficulty;
     if (platform) filter.platform = platform;
     if (status) filter.status = status;
+    if (revision === '1' || revision === 'true') filter.needsRevision = true;
 
     if (search && search.trim()) {
       const safe = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -136,6 +171,7 @@ router.post('/', async (req, res, next) => {
       description: body.description || '',
       dateSolved: status === 'Solved' ? parsedSolved || new Date() : parsedSolved,
       notes: body.notes || '',
+      needsRevision: Boolean(body.needsRevision),
       approaches: Array.isArray(body.approaches) ? body.approaches : [],
     });
 
@@ -162,6 +198,9 @@ router.put('/:id', async (req, res, next) => {
     for (const field of ['platform', 'topic', 'difficulty', 'status', 'description', 'notes']) {
       if (body[field] !== undefined) problem[field] = body[field];
     }
+    if (body.needsRevision !== undefined) {
+      problem.needsRevision = Boolean(body.needsRevision);
+    }
     if (Array.isArray(body.patterns)) {
       problem.patterns = body.patterns.map((p) => String(p).trim()).filter(Boolean);
     }
@@ -170,6 +209,29 @@ router.put('/:id', async (req, res, next) => {
     }
     if (problem.status === 'Solved' && !problem.dateSolved) {
       problem.dateSolved = new Date();
+    }
+
+    await problem.save();
+    res.json({ problem: normalizeProblem(problem) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/:id/revision', async (req, res, next) => {
+  try {
+    const problem = await Problem.findOne({ _id: req.params.id, user: req.userId });
+    if (!problem) return res.status(404).json({ message: 'Problem not found' });
+
+    const { needsRevision, markRevised } = req.body || {};
+    if (markRevised) {
+      problem.revisionCount = (problem.revisionCount || 0) + 1;
+      problem.lastRevisedAt = new Date();
+      problem.needsRevision = needsRevision !== undefined ? Boolean(needsRevision) : false;
+    } else if (needsRevision !== undefined) {
+      problem.needsRevision = Boolean(needsRevision);
+    } else {
+      problem.needsRevision = !problem.needsRevision;
     }
 
     await problem.save();

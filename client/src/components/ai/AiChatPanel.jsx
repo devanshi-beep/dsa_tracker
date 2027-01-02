@@ -16,6 +16,7 @@ import { AI_ACTIONS } from '../../constants/dsa';
 import { useToast } from '../../context/ToastContext';
 import { Button, Badge } from '../ui';
 import { CppCodeBlock } from '../code/CppCodeBlock';
+import { AiOrb } from './AiOrb';
 import { formatFileSize, prepareImageForUpload } from '../../utils/imageCompress';
 
 /**
@@ -475,10 +476,10 @@ export function AiChatPanel({
       >
         {!activeConv?.messages?.length ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8 px-4">
-            <div className="w-11 h-11 rounded-2xl bg-accent/15 text-accent-ink flex items-center justify-center mb-3 border border-accent/30">
-              <Sparkles className="w-5 h-5" />
+            <div className="mb-4">
+              <AiOrb size={floating ? 'sm' : 'md'} />
             </div>
-            <p className="text-sm font-bold text-text">Ask with text or upload a screenshot</p>
+            <p className="text-sm font-semibold text-text">Ask with text or upload a screenshot</p>
             <p className="text-xs text-text-muted mt-1 max-w-sm">
               Attach PNG/JPG/WEBP screenshots, paste from clipboard (Ctrl+V), or drag &amp; drop
               handwritten notes, LeetCode problems, tree diagrams, or compiler errors.
@@ -491,10 +492,10 @@ export function AiChatPanel({
               className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`rounded-lg px-3.5 py-2.5 ${
+                className={`rounded-xl px-3.5 py-2.5 ${
                   msg.role === 'user'
-                    ? 'max-w-[85%] bg-[#778EE8] text-white border-2 border-[#3C342E] text-sm font-medium space-y-2 shadow-[2px_2px_0px_#3C342E]'
-                    : 'w-full rounded-lg border-2 border-border bg-bg-elevated p-3.5'
+                    ? 'max-w-[85%] bg-accent text-white text-sm font-normal space-y-2'
+                    : 'w-full border border-border bg-bg-elevated p-3.5'
                 }`}
               >
                 {msg.role === 'user' && msg.attachments?.length > 0 && (
@@ -530,10 +531,10 @@ export function AiChatPanel({
         )}
 
         {sending && (
-          <div className="flex items-center gap-2 text-xs font-semibold text-text-muted">
-            <Loader2 className="w-4 h-4 animate-spin text-accent-ink" />
+          <div className="flex items-center gap-2.5 text-xs font-medium text-accent-ink py-1">
+            <AiOrb size="xs" thinking float={false} />
             {pendingImages.length > 0
-              ? 'Inspecting image(s) and reasoning with AI...'
+              ? 'Inspecting image(s) and reasoning...'
               : 'Thinking with your problem context...'}
           </div>
         )}
@@ -628,7 +629,7 @@ export function AiChatPanel({
           className="ui-input flex-1 min-w-0 px-3 py-2 text-sm"
           disabled={sending}
         />
-        <Button type="submit" variant="orange" disabled={!canSend} aria-label="Send message">
+        <Button type="submit" variant="primary" disabled={!canSend} aria-label="Send message">
           <Send className="w-4 h-4" />
         </Button>
       </form>

@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
@@ -20,13 +20,11 @@ export default {
         'text-secondary': 'var(--color-text-secondary)',
         'text-muted': 'var(--color-text-muted)',
         accent: 'var(--color-accent)',
+        'accent-2': 'var(--color-accent-2)',
+        'accent-soft': 'var(--color-accent-soft)',
         'accent-ink': 'var(--color-accent-ink)',
         'accent-hover': 'var(--color-accent-hover)',
         'accent-foreground': 'var(--color-accent-fg)',
-        teal: 'var(--av-teal)',
-        amberbar: 'var(--av-amber)',
-        periwinkle: 'var(--av-periwinkle)',
-        folder: 'var(--av-folder)',
         easy: 'var(--color-easy)',
         medium: 'var(--color-medium)',
         hard: 'var(--color-hard)',
@@ -34,8 +32,8 @@ export default {
       },
       boxShadow: {
         card: 'var(--shadow-card)',
-        'card-hover': 'var(--shadow-card-hover)',
-        btn: 'var(--shadow-btn)',
+        panel: 'var(--shadow-panel)',
+        glow: 'var(--shadow-glow)',
       },
       borderRadius: {
         card: 'var(--radius-card)',

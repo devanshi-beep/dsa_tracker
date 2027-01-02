@@ -39,27 +39,27 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+      <div className="fixed top-16 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         <AnimatePresence>
           {toasts.map((item) => {
             const Icon = ICONS[item.type] || Info;
             return (
               <motion.div
                 key={item.id}
-                initial={{ opacity: 0, y: 18, scale: 0.95 }}
+                initial={{ opacity: 0, y: -12, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-                className="pointer-events-auto ui-card flex items-start gap-3 px-4 py-3 text-sm"
+                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                transition={{ duration: 0.18 }}
+                className="pointer-events-auto flex items-start gap-2.5 px-3.5 py-2.5 text-sm rounded-lg bg-surface border border-border-strong shadow-panel"
               >
                 <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${STYLES[item.type] || ''}`} />
-                <span className="flex-1 text-text font-medium leading-snug">{item.message}</span>
+                <span className="flex-1 text-text text-xs font-medium leading-snug">{item.message}</span>
                 <button
                   onClick={() => dismiss(item.id)}
                   className="text-text-muted hover:text-text transition-colors"
                   aria-label="Dismiss notification"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </motion.div>
             );

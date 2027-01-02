@@ -65,11 +65,12 @@ export const AI_ACTIONS = [
 ];
 
 export const KEYBOARD_SHORTCUTS = [
-  { keys: ['N'], label: 'Quick-add new problem' },
-  { keys: ['T'], label: 'Toggle dark / light theme' },
+  { keys: ['N'], label: 'New problem' },
+  { keys: ['T'], label: 'Toggle theme' },
   { keys: ['G', 'D'], label: 'Go to Dashboard' },
-  { keys: ['G', 'P'], label: 'Go to Problems' },
-  { keys: ['G', 'T'], label: 'Go to Topics & Patterns' },
+  { keys: ['G', 'P'], label: 'Go to All Problems' },
+  { keys: ['G', 'T'], label: 'Go to Topics' },
+  { keys: ['G', 'R'], label: 'Go to Revision' },
   { keys: ['G', 'A'], label: 'Go to AI Assistant' },
   { keys: ['Esc'], label: 'Close modal or minimize AI chat' },
 ];
